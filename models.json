@@ -972,5 +972,61 @@
     "glb": "99531/99531.glb",
     "poster": "99531/poster.webp",
     "orbit": "-30deg 80deg auto"
+  },
+  "972117235842": {
+    "title": "EGLO 901977",
+    "size": "Ø320 × 1700 мм, основание Ø260",
+    "glb": "901977/901977.glb",
+    "poster": "901977/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "131732039842": {
+    "title": "EGLO 901978",
+    "size": "Ø320 × 1700 мм, основание Ø260",
+    "glb": "901978/901978.glb",
+    "poster": "901978/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "563860818682": {
+    "title": "EGLO 901979",
+    "size": "Ø320 × 1700 мм, основание Ø260",
+    "glb": "901979/901979.glb",
+    "poster": "901979/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "904108239702": {
+    "title": "EGLO 94926",
+    "size": "145 × 195 × 305 мм",
+    "glb": "94926/94926.glb",
+    "poster": "94926/poster.webp",
+    "orbit": "-35deg 85deg auto"
+  },
+  "847403797542": {
+    "title": "EGLO 900701",
+    "size": "150 × 195 × 380 мм + лампа для чтения",
+    "glb": "900701/900701.glb",
+    "poster": "900701/poster.webp",
+    "orbit": "-35deg 85deg auto"
+  },
+  "912916474644": {
+    "title": "EGLO 99824",
+    "size": "Ø275 × 300 мм",
+    "glb": "99824/99824.glb",
+    "poster": "99824/poster.webp",
+    "orbit": "-30deg 75deg auto"
+  },
+  "349175593502": {
+    "title": "EGLO 99825",
+    "size": "Ø275 × 300 мм",
+    "glb": "99825/99825.glb",
+    "poster": "99825/poster.webp",
+    "orbit": "-30deg 75deg auto"
+  },
+  "619711502302": {
+    "title": "EGLO 900862",
+    "size": "Ø380 × 1510 мм, основание Ø250",
+    "glb": "900862/900862.glb",
+    "poster": "900862/poster.webp",
+    "orbit": "-30deg 80deg auto"
   }
 }

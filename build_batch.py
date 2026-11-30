@@ -39,7 +39,7 @@ for code, uid, size, orbit, build, dist, tz in rows:
     cv.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
     cv.save(os.path.join(out, "poster.webp"), quality=82)
     os.remove(os.path.join(out, "poster.png"))
-    models[uid] = {"title": "Ambrella " + code, "size": size, "glb": "%s/%s.glb" % (name, name),
+    models[uid] = {"title": ("EGLO " if code.isdigit() else "Ambrella ") + code, "size": size, "glb": "%s/%s.glb" % (name, name),
                    "poster": "%s/poster.webp" % name, "orbit": "%gdeg %gdeg auto" % (th, ph)}
     kb = os.path.getsize(os.path.join(out, name + ".glb")) // 1024
     print("DONE", code, kb, "KB", flush=True)

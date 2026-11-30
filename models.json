@@ -916,5 +916,61 @@
     "glb": "82843/82843.glb",
     "poster": "82843/poster.webp",
     "orbit": "-30deg 80deg auto"
+  },
+  "548728085891": {
+    "title": "EGLO 82842",
+    "size": "Ø275 × 1765 мм, основание Ø230",
+    "glb": "82842/82842.glb",
+    "poster": "82842/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "201296402021": {
+    "title": "EGLO 82844",
+    "size": "Ø275 × 1765 мм, основание Ø230",
+    "glb": "82844/82844.glb",
+    "poster": "82844/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "847007655812": {
+    "title": "EGLO 97651",
+    "size": "Ø100 × 310 мм, подвес до 1100 мм",
+    "glb": "97651/97651.glb",
+    "poster": "97651/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "415585411932": {
+    "title": "EGLO 97655",
+    "size": "Ø100 × 1470 мм, основание Ø230",
+    "glb": "97655/97655.glb",
+    "poster": "97655/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "332473192952": {
+    "title": "EGLO 97839",
+    "size": "110 × 150 × 270 мм",
+    "glb": "97839/97839.glb",
+    "poster": "97839/poster.webp",
+    "orbit": "-35deg 85deg auto"
+  },
+  "749626262771": {
+    "title": "EGLO 95368",
+    "size": "60 × 85 × 170 мм",
+    "glb": "95368/95368.glb",
+    "poster": "95368/poster.webp",
+    "orbit": "-35deg 85deg auto"
+  },
+  "583888170301": {
+    "title": "EGLO 95371",
+    "size": "60 × 85 × 170 мм",
+    "glb": "95371/95371.glb",
+    "poster": "95371/poster.webp",
+    "orbit": "-35deg 85deg auto"
+  },
+  "259155496071": {
+    "title": "EGLO 99531",
+    "size": "81 × 60 × 245 мм, подвес до 1150 мм",
+    "glb": "99531/99531.glb",
+    "poster": "99531/poster.webp",
+    "orbit": "-30deg 80deg auto"
   }
 }

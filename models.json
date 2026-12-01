@@ -969,29 +969,29 @@
   "259155496071": {
     "title": "EGLO 99531",
     "size": "81 × 60 × 245 мм, подвес до 1150 мм",
-    "glb": "99531/99531.glb",
-    "poster": "99531/poster.webp",
+    "glb": "99531/99531.glb?v=2",
+    "poster": "99531/poster.webp?v=2",
     "orbit": "-30deg 80deg auto"
   },
   "972117235842": {
     "title": "EGLO 901977",
     "size": "Ø320 × 1700 мм, основание Ø260",
-    "glb": "901977/901977.glb",
-    "poster": "901977/poster.webp",
+    "glb": "901977/901977.glb?v=2",
+    "poster": "901977/poster.webp?v=2",
     "orbit": "-30deg 80deg auto"
   },
   "131732039842": {
     "title": "EGLO 901978",
     "size": "Ø320 × 1700 мм, основание Ø260",
-    "glb": "901978/901978.glb",
-    "poster": "901978/poster.webp",
+    "glb": "901978/901978.glb?v=2",
+    "poster": "901978/poster.webp?v=2",
     "orbit": "-30deg 80deg auto"
   },
   "563860818682": {
     "title": "EGLO 901979",
     "size": "Ø320 × 1700 мм, основание Ø260",
-    "glb": "901979/901979.glb",
-    "poster": "901979/poster.webp",
+    "glb": "901979/901979.glb?v=2",
+    "poster": "901979/poster.webp?v=2",
     "orbit": "-30deg 80deg auto"
   },
   "904108239702": {
@@ -1011,15 +1011,15 @@
   "912916474644": {
     "title": "EGLO 99824",
     "size": "Ø275 × 300 мм",
-    "glb": "99824/99824.glb",
-    "poster": "99824/poster.webp",
+    "glb": "99824/99824.glb?v=2",
+    "poster": "99824/poster.webp?v=2",
     "orbit": "-30deg 75deg auto"
   },
   "349175593502": {
     "title": "EGLO 99825",
     "size": "Ø275 × 300 мм",
-    "glb": "99825/99825.glb",
-    "poster": "99825/poster.webp",
+    "glb": "99825/99825.glb?v=2",
+    "poster": "99825/poster.webp?v=2",
     "orbit": "-30deg 75deg auto"
   },
   "619711502302": {
@@ -1032,8 +1032,8 @@
   "619441188032": {
     "title": "EGLO 901197",
     "size": "200 × 41 × 100 мм",
-    "glb": "901197/901197.glb",
-    "poster": "901197/poster.webp",
+    "glb": "901197/901197.glb?v=2",
+    "poster": "901197/poster.webp?v=2",
     "orbit": "-35deg 85deg auto"
   },
   "196021947642": {

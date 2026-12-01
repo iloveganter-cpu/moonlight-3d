@@ -201,17 +201,43 @@
     link.href = asset(model.zip);
     link.setAttribute("download", "");
     link.rel = "nofollow";
-    link.title = "ZIP: FBX и OBJ для 3ds Max, текстуры" +
-      (model.zipSize ? " · " + model.zipSize : "");
+    link.title = "Бесплатно для дизайнеров: 3ds Max (Corona, V-Ray), Blender, SketchUp — " +
+      "FBX, BLEND, GLB, OBJ, DAE, текстуры" + (model.zipSize ? " · " + model.zipSize : "");
     if (style === "button") {
       link.className = "ml3d-btn ml3d-btn_light";
       link.innerHTML = DOWNLOAD_ICON + "<span>Скачать 3D</span>";
     } else {
-      link.textContent = "Скачать для 3ds Max (FBX, OBJ" +
-        (model.zipSize ? ", " + model.zipSize : "") + ")";
+      link.textContent = "Скачать модель: 3ds Max, Blender, SketchUp" +
+        (model.zipSize ? " · " + model.zipSize : "");
     }
-    link.addEventListener("click", function (e) { e.stopPropagation(); });
+    link.addEventListener("click", function (e) {
+      e.stopPropagation();
+      track("download_3d", model);
+    });
     return link;
+  }
+
+  function track(name, model) {
+    try {
+      if (window.gtag) window.gtag("event", name, {
+        item_id: model.code || "", item_name: model.title || "", item_brand: model.brand || "",
+        page_path: location.pathname });
+    } catch (e) {}
+  }
+
+  // The designers' library page (/3d): a Tilda T123 block with
+  // <div id="ml-3d-lib"></div>; library.js draws the catalogue into it.
+  function startLibrary() {
+    var box = document.getElementById("ml-3d-lib");
+    if (!box || box.getAttribute("data-on")) return;
+    box.setAttribute("data-on", "1");
+    var css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = BASE + "library.css?v=1";
+    document.head.appendChild(css);
+    var s = document.createElement("script");
+    s.src = BASE + "library.js?v=1";
+    document.head.appendChild(s);
   }
 
   function decorate(card) {
@@ -277,6 +303,8 @@
     models = map || {};
     if (!Object.keys(models).length) return;
     addStyles();
+    window.ML3D = { models: models, open: open, downloadLink: downloadLink, track: track, base: BASE };
+    startLibrary();
     scan();
     new MutationObserver(function () {
       if (!queued) {

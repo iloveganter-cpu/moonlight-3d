@@ -1,0 +1,75 @@
+/* Designers' 3D library (/3d), drawn by library.js. Site palette vars with fallbacks. */
+.m3l{--k:var(--mk-ink,#2F3438);--u:var(--mk-mut,#6b7178);--l:var(--mk-line,rgba(47,52,56,.14));
+  --a:var(--ml-amber,#BCD0E6);--f:var(--ml-font,"Avenir Next","Montserrat",Arial,sans-serif);
+  max-width:1320px;margin:0 auto;padding:24px 20px 96px;box-sizing:border-box;color:var(--k);font-family:var(--f)}
+.m3l *{box-sizing:border-box}
+.m3l-hero{padding:24px 0 40px;border-bottom:1px solid var(--l);margin-bottom:28px}
+.m3l-kicker{margin:0 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--u)}
+.m3l-hero h1{margin:0 0 20px;font:200 clamp(28px,4vw,56px)/1.1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--k)}
+.m3l-lead{max-width:760px;margin:0 0 30px;font-size:17px;line-height:1.6;color:var(--u)}
+.m3l-stats{display:flex;flex-wrap:wrap;gap:12px 44px;margin-bottom:24px}
+.m3l-stats span{display:flex;align-items:baseline;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--u)}
+.m3l-stats b{font:200 40px/1 var(--f);letter-spacing:0;color:var(--k)}
+.m3l-formats{display:flex;flex-wrap:wrap;gap:8px}
+.m3l-formats i{font-style:normal;font-size:12px;letter-spacing:.1em;padding:7px 12px;border:1px solid var(--l);border-radius:30px;color:var(--k)}
+.m3l-how{margin:0 0 28px;border:1px solid var(--l);border-radius:18px;padding:0 22px}
+.m3l-how summary{cursor:pointer;padding:18px 0;font-size:15px;letter-spacing:.04em;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.m3l-how summary::-webkit-details-marker{display:none}
+.m3l-how summary::after{content:"+";font:200 26px/1 var(--f);color:var(--a);transition:transform .3s}
+.m3l-how[open] summary::after{transform:rotate(45deg)}
+.m3l-how-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px;padding:4px 0 22px}
+.m3l-how h3{margin:12px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--k)}
+.m3l-how p,.m3l-how ol{margin:0;font-size:14px;line-height:1.6;color:var(--u)}
+.m3l-how ol{padding-left:18px}
+.m3l-how b{color:var(--k);font-weight:600}
+.m3l-bar{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.m3l-search{display:flex;align-items:center;gap:10px;max-width:420px;padding:0 16px;border:1px solid var(--l);border-radius:30px}
+.m3l-search svg{width:18px;height:18px;color:var(--u);flex:none}
+.m3l-search input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;color:var(--k);font:15px var(--f)}
+.m3l-search:focus-within{border-color:var(--a)}
+.m3l-chips{display:flex;flex-wrap:wrap;gap:8px}
+.m3l-chips button{padding:9px 16px;border:1px solid var(--l);border-radius:30px;background:transparent;color:var(--k);cursor:pointer;font:13px var(--f);letter-spacing:.04em;transition:border-color .2s,background .2s,color .2s}
+.m3l-chips button:hover{border-color:var(--a)}
+.m3l-chips button.on{background:var(--k);border-color:var(--k);color:var(--mk-bg,#fff)}
+.m3l-chips_b button{font-size:12px;padding:7px 14px}
+.m3l-count{margin:6px 0 18px;font-size:13px;letter-spacing:.06em;color:var(--u)}
+.m3l-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.m3l-card{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:20px;overflow:hidden;transition:border-color .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.m3l-card:hover{border-color:var(--a);transform:translateY(-3px)}
+.m3l-pic{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 38%,#f4f6f8 0%,#dfe4ea 70%,#ccd3db 100%)}
+.m3l-pic img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.m3l-card:hover .m3l-pic img{transform:scale(1.05)}
+.m3l-3d{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:30px;background:rgba(47,52,56,.82);color:#fff;font:600 11px/1 Arial,sans-serif;letter-spacing:.08em}
+.m3l-3d svg{width:14px;height:14px}
+.m3l-info{padding:14px 16px 4px}
+.m3l-brand{margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--u)}
+.m3l-info h3{margin:0 0 4px;font:400 19px/1.25 var(--f);letter-spacing:.04em;color:var(--k)}
+.m3l-size{margin:0;font-size:13px;line-height:1.45;color:var(--u)}
+.m3l-acts{display:flex;gap:8px;padding:12px 16px 16px;margin-top:auto}
+.m3l-dl{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:30px;background:var(--k);color:var(--mk-bg,#fff)!important;text-decoration:none;font:600 13px var(--f);letter-spacing:.04em;transition:opacity .2s}
+.m3l-dl:hover{opacity:.85}
+.m3l-dl svg{width:16px;height:16px}
+.m3l-dl em{font-style:normal;font-weight:400;opacity:.7;font-size:12px}
+.m3l-go{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--l);border-radius:50%;color:var(--k)!important;transition:border-color .2s}
+.m3l-go:hover{border-color:var(--a)}
+.m3l-go svg{width:18px;height:18px}
+.m3l-more-wrap{display:flex;justify-content:center;margin-top:36px}
+.m3l-more{padding:14px 34px;border:1px solid var(--k);border-radius:30px;background:transparent;color:var(--k);cursor:pointer;font:13px var(--f);letter-spacing:.12em;text-transform:uppercase}
+.m3l-more:hover{border-color:var(--a);color:var(--a)}
+.m3l-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:64px;padding:26px 28px;border:1px solid var(--l);border-radius:20px}
+.m3l-ask p{margin:0;font-size:16px;color:var(--k)}
+.m3l-ask a{padding:12px 24px;border-radius:30px;background:var(--a);color:#2F3438!important;text-decoration:none;font:600 13px var(--f);letter-spacing:.06em}
+@media (max-width:640px){
+  .m3l{padding:16px 16px 72px}
+  .m3l-how-grid{grid-template-columns:1fr}
+  .m3l-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .m3l-info{padding:10px 12px 2px}.m3l-info h3{font-size:16px}
+  .m3l-acts{padding:10px 12px 12px}
+  .m3l-dl em{display:none}
+  .m3l-go{width:42px}
+  .m3l-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .m3l-chips::-webkit-scrollbar{display:none}
+  .m3l-chips button{flex:none}
+}
+.m3l-root{padding:0!important}

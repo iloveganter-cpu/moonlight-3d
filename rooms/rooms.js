@@ -1124,12 +1124,13 @@ function extras(){
         d: p.description || '', par: String(p.parentuid || ''), root: !!p.root, sort: +p.sort || 0}));
       // Тильда отдаёт в разделе только товары, привязанные к нему самому или к подразделу «через родителя»:
       // подраздел, чьи товары привязаны лишь к нему (так «TOT Electric кашемир» в «Розетки TOT/WESA»), в ответ не попадает.
-      // Такие пустые подразделы догружаем отдельно (кроме корня «Все» — он и так отдаёт всё).
+      // Такие подразделы догружаем отдельно (кроме корня «Все» — он и так отдаёт всё).
       const me = parts.find(p => p.uid === String(part));
       if (size >= 500 && me && !me.root){
         const under = uid => { for (let c = parts.find(p => p.uid === uid), g = 0; c && g++ < 8; c = parts.find(p => p.uid === c.par)) if (c.par === me.uid) return true; return false; };
-        const has = new Set(); items.forEach(x => x.pu.forEach(u => has.add(u)));
-        const miss = parts.filter(p => under(p.uid) && !has.has(p.uid) && !parts.some(q => q.par === p.uid));
+        // догружаем ВСЕ подразделы: товар бывает привязан только к подразделу, даже если соседи по подразделу привязаны и к родителю
+        // (так лампы Ambrella MR16 212102/181304 — только в «GU10», без «Лампочки»). Подразделов немного (до ~10), грузятся параллельно.
+        const miss = parts.filter(p => under(p.uid));
         const seen = new Set(items.map(x => x.id));
         const extra = await Promise.all(miss.map(p => load.one(p.uid, rec).catch(() => [])));
         extra.forEach(arr => arr.forEach(x => { if (!seen.has(x.id)){ seen.add(x.id); items.push(x); } }));

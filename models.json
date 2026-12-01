@@ -1140,5 +1140,61 @@
     "glb": "390116/390116.glb",
     "poster": "390116/poster.webp",
     "orbit": "-35deg 85deg auto"
+  },
+  "369665583832": {
+    "title": "EGLO 92206",
+    "size": "Ø380 × 1950 мм, вылет 1790 мм, основание Ø320",
+    "glb": "92206/92206.glb",
+    "poster": "92206/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "294398387892": {
+    "title": "EGLO 49156",
+    "size": "Ø460 × 1540 мм",
+    "glb": "49156/49156.glb",
+    "poster": "49156/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "536276996992": {
+    "title": "EGLO 390419",
+    "size": "200 × 200 × 1160 мм",
+    "glb": "390419/390419.glb",
+    "poster": "390419/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "231252182252": {
+    "title": "EGLO 901972",
+    "size": "Ø400 × 1800 мм, основание Ø280",
+    "glb": "901972/901972.glb",
+    "poster": "901972/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "682282208682": {
+    "title": "EGLO 39877",
+    "size": "200 × 150 × 420 мм",
+    "glb": "39877/39877.glb",
+    "poster": "39877/poster.webp",
+    "orbit": "-30deg 75deg auto"
+  },
+  "148116317792": {
+    "title": "EGLO 390063",
+    "size": "Ø350 × 605 мм",
+    "glb": "390063/390063.glb",
+    "poster": "390063/poster.webp",
+    "orbit": "-30deg 75deg auto"
+  },
+  "666011695792": {
+    "title": "EGLO 99593",
+    "size": "295 × 220 × 500 мм",
+    "glb": "99593/99593.glb",
+    "poster": "99593/poster.webp",
+    "orbit": "-30deg 75deg auto"
+  },
+  "323914998382": {
+    "title": "EGLO 900946",
+    "size": "Ø250 × 325 мм",
+    "glb": "900946/900946.glb",
+    "poster": "900946/poster.webp",
+    "orbit": "-30deg 75deg auto"
   }
 }

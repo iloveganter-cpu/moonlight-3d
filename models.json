@@ -1284,8 +1284,8 @@
   "839694858771": {
     "title": "EGLO 39845",
     "size": "Ø530 мм, подвес до 1500 мм",
-    "glb": "39845/39845.glb?v=2",
-    "poster": "39845/poster.webp?v=2",
+    "glb": "39845/39845.glb?v=3",
+    "poster": "39845/poster.webp?v=3",
     "orbit": "-30deg 80deg auto"
   },
   "491889127001": {
@@ -1305,8 +1305,8 @@
   "808453015432": {
     "title": "EGLO 901864",
     "size": "640 × 435 × 1100 мм",
-    "glb": "901864/901864.glb?v=2",
-    "poster": "901864/poster.webp?v=2",
+    "glb": "901864/901864.glb?v=3",
+    "poster": "901864/poster.webp?v=3",
     "orbit": "-30deg 80deg auto"
   }
 }

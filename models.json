@@ -1196,5 +1196,61 @@
     "glb": "900946/900946.glb",
     "poster": "900946/poster.webp",
     "orbit": "-30deg 75deg auto"
+  },
+  "858666548312": {
+    "title": "EGLO 390433",
+    "size": "1500 × 210 мм, подвес до 1260 мм",
+    "glb": "390433/390433.glb",
+    "poster": "390433/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "734507341722": {
+    "title": "EGLO 39912",
+    "size": "1500 мм, подвес до 1050 мм",
+    "glb": "39912/39912.glb",
+    "poster": "39912/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "842363930312": {
+    "title": "EGLO 39944",
+    "size": "Ø400 мм, подвес до 1100 мм",
+    "glb": "39944/39944.glb",
+    "poster": "39944/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "196461971812": {
+    "title": "EGLO 99369",
+    "size": "Ø200 × 400 мм",
+    "glb": "99369/99369.glb",
+    "poster": "99369/poster.webp",
+    "orbit": "-30deg 75deg auto"
+  },
+  "675938920762": {
+    "title": "EGLO 390463",
+    "size": "Ø210 мм, подвес до 1500 мм",
+    "glb": "390463/390463.glb",
+    "poster": "390463/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "872550717052": {
+    "title": "EGLO 390466",
+    "size": "1500 × 340 мм, подвес до 1450 мм",
+    "glb": "390466/390466.glb",
+    "poster": "390466/poster.webp",
+    "orbit": "-30deg 80deg auto"
+  },
+  "791304849014": {
+    "title": "EGLO 900929",
+    "size": "800 × 110 мм",
+    "glb": "900929/900929.glb",
+    "poster": "900929/poster.webp",
+    "orbit": "-35deg 85deg auto"
+  },
+  "514492485724": {
+    "title": "EGLO 900813",
+    "size": "900 мм, подвес до 1100 мм",
+    "glb": "900813/900813.glb",
+    "poster": "900813/poster.webp",
+    "orbit": "-30deg 80deg auto"
   }
 }

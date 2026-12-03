@@ -2673,7 +2673,7 @@ if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
     if (lx === null){ lx = x; ly = y; return; }
     const now = performance.now();
     if (now - probeT > 150){ probeT = now; probe(x, y); if (Math.random() < .05) pal(); }
-    const fire = D.documentElement.dataset.tod === 'night';
+    const fire = false;   // зима: снежинки во всех темах, включая Ночь (тёплые искры — вернуть: dataset.tod === 'night')
     const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy), n = Math.min(5, Math.floor(d/10));
     for (let i = 0; i < n && P.length < 160; i++){
       const q = (i + Math.random())/n, a = Math.random()*Math.PI*2, v = .4 + Math.random()*1.5;

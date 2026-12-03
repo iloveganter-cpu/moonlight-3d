@@ -794,7 +794,7 @@ function extras(){
     const hdr = () => { const t = flHost.getBoundingClientRect().top + scrollY; if (t > 0 && t < 200) flHost.style.setProperty('--ml-hdr', Math.round(t) + 'px'); };
     hdr(); addEventListener('resize', hdr); setTimeout(hdr, 1200); }
   if (flHost){
-    const SP = {"frame":[1600,900],"pivot":[800.0,164.81],"rail":{"y":138.57407569885254,"x":[157.2530746459961,1442.746925354004],"top":126.55933499336243},"spx":[249.1,524.5,800.0,1075.5,1350.9],"cell":[126,133],"cols":8,"scale":2,"off":[-31.5,-30.81],"a0":-75,"da":5,"lens":[[-19.3,5.17],[-17.73,6.45],[-17.17,8.01],[-16.78,9.69],[-16.23,11.36],[-15.51,13.02],[-14.63,14.63],[-13.57,16.17],[-12.34,17.62],[-10.95,18.96],[-9.4,20.15],[-7.71,21.17],[-5.89,21.99],[-3.98,22.6],[-2.01,22.97],[0.0,23.09],[2.01,22.97],[3.98,22.6],[5.89,21.99],[7.71,21.17],[9.4,20.15],[10.95,18.96],[12.34,17.62],[13.57,16.17],[14.63,14.63],[15.51,13.02],[16.23,11.36],[16.78,9.69],[17.17,8.01],[17.73,6.45],[19.3,5.17]]}, FW = SP.frame[0], FH = SP.frame[1], NP = SP.spx.length, V = '?v=2';
+    const SP = {"frame":[1600,900],"pivot":[800.0,164.81],"rail":{"y":138.57407569885254,"x":[157.2530746459961,1442.746925354004],"top":126.55933499336243},"spx":[249.1,524.5,800.0,1075.5,1350.9],"cell":[126,133],"cols":8,"scale":2,"off":[-31.5,-30.81],"a0":-75,"da":5,"lens":[[-19.3,5.17],[-17.73,6.45],[-17.17,8.01],[-16.78,9.69],[-16.23,11.36],[-15.51,13.02],[-14.63,14.63],[-13.57,16.17],[-12.34,17.62],[-10.95,18.96],[-9.4,20.15],[-7.71,21.17],[-5.89,21.99],[-3.98,22.6],[-2.01,22.97],[0.0,23.09],[2.01,22.97],[3.98,22.6],[5.89,21.99],[7.71,21.17],[9.4,20.15],[10.95,18.96],[12.34,17.62],[13.57,16.17],[14.63,14.63],[15.51,13.02],[16.23,11.36],[16.78,9.69],[17.17,8.01],[17.73,6.45],[19.3,5.17]]}, FW = SP.frame[0], FH = SP.frame[1], NP = SP.spx.length, V = '?v=3';
     const ld = flHero ? 'eager" fetchpriority="high' : 'lazy', ld2 = flHero ? 'eager' : 'lazy';
     flHost.innerHTML = `<section class="ml-fl" aria-label="Гостиная: без света и со светом"><div class="fl-box">
       <img src="${BASE}fl/off.jpg${V}" alt="" aria-hidden="true" loading="${ld}" decoding="async">
@@ -2637,6 +2637,71 @@ html.ml-star-on .mls-host,html.ml-star-on .mls-host *{cursor:auto!important}`;
 }
 
 }
+function cursorSparks(){
+// ---------- искры за курсором по всему сайту: один fixed-холст поверх страницы, кадры крутятся только пока есть искры
+// на тёмном фоне — светящиеся (lighter), на светлом — золотистые обычные; фон под курсором проверяем не чаще 150 мс
+if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
+  window.mlSparksOn = true;
+  const D = document, cv = D.createElement('canvas'), ctx = cv.getContext('2d');
+  cv.className = 'ml-sparks'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483645';
+  D.body.appendChild(cv);
+  let W = 0, H = 0, dpr = 1;
+  const rs = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; };
+  rs(); addEventListener('resize', rs);
+  const P = []; let lx = null, ly = 0, raf = 0, tPrev = 0, dark = false, probeT = 0;
+  function probe(x, y){
+    const el = D.elementFromPoint(x, y); if (!el) return;
+    if (el.closest('.ml-fl')){ dark = true; return; }                 // фонарик — всегда тёмный
+    let n = el, c = null;
+    while (n && n.nodeType === 1){ const m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g);
+      if (m && (m.length < 4 || +m[3] > .5)){ c = m; break; } n = n.parentElement; }
+    dark = c ? (.2126*c[0] + .7152*c[1] + .0722*c[2])/255 < .45 : D.documentElement.dataset.tod === 'night';
+  }
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const x = e.clientX, y = e.clientY;
+    // в фонарике, пока горит только спот, искр нет (мешают лучу); свет включён — снова есть
+    const fl = e.target && e.target.closest && e.target.closest('.ml-fl');
+    if (fl && !fl.classList.contains('lit')){ lx = null; return; }
+    if (lx === null){ lx = x; ly = y; return; }
+    const now = performance.now();
+    if (now - probeT > 150){ probeT = now; probe(x, y); }
+    const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy), n = Math.min(5, Math.floor(d/10));
+    for (let i = 0; i < n && P.length < 160; i++){
+      const q = (i + Math.random())/n, a = Math.random()*Math.PI*2, v = .4 + Math.random()*1.5;
+      const px = lx + dx*q, py = ly + dy*q;
+      P.push({x: px, y: py, px, py, vx: Math.cos(a)*v - dx*.035, vy: Math.sin(a)*v - dy*.035 - .5,
+        life: 1, dec: .018 + Math.random()*.03, r: .7 + Math.random()*1.4, dark});
+    }
+    if (n){ lx = x; ly = y; if (!raf) raf = requestAnimationFrame(frame); }
+  }, {passive:true});
+  D.addEventListener('mouseleave', () => { lx = null; });
+  addEventListener('blur', () => { lx = null; });
+  function frame(t){
+    raf = 0;
+    const dt = Math.min(3, tPrev ? (t - tPrev)/16.7 : 1); tPrev = t;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    for (let i = P.length - 1; i >= 0; i--){
+      const p = P[i];
+      p.px = p.x; p.py = p.y; p.vy += .06*dt; p.vx *= Math.pow(.97, dt); p.vy *= Math.pow(.98, dt);
+      p.x += p.vx*dt; p.y += p.vy*dt; p.life -= p.dec*dt;
+      if (p.life <= 0){ P.splice(i, 1); continue; }
+      const a = p.life;
+      ctx.globalCompositeOperation = p.dark ? 'lighter' : 'source-over';
+      ctx.strokeStyle = p.dark ? (a > .6 ? `rgba(255,244,220,${a})` : `rgba(255,${150 + 90*a | 0},${70 + 80*a | 0},${a})`)
+                               : `rgba(${214 - 50*(1 - a) | 0},${142 - 40*(1 - a) | 0},${28},${Math.min(1, a*1.2)})`;
+      ctx.lineWidth = p.r*(.6 + a*.6)*(p.dark ? 1 : 1.3);
+      ctx.beginPath(); ctx.moveTo(p.px - (p.x - p.px)*1.5, p.py - (p.y - p.py)*1.5); ctx.lineTo(p.x, p.y); ctx.stroke();
+      if (p.dark){ ctx.fillStyle = `rgba(255,200,130,${a*.22})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*3.2, 0, 7); ctx.fill(); }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    if (P.length) raf = requestAnimationFrame(frame); else { tPrev = 0; ctx.clearRect(0, 0, W, H); }
+  }
+}
+
+}
 function cursorSpot(){
 // ---------- курсор «трековый спот»: шина вверху экрана, по ней едет спот и светит лучом в курсор
 // страница чуть приглушена, светло там, куда смотрит спот; над товаром/кнопкой луч сужается и ярче; клик — вспышка
@@ -2810,6 +2875,7 @@ const go = () => {
   const CUR = (window.mlStudioCfg || {}).cursor || (SCRIPT && SCRIPT.dataset.cursor);
   // конструктор курсора работает и при «Обычный» (спит) — чтобы Студия переключала курсор без перезагрузки
   if (has('cursor') && (CUR !== 'off' || window.mlStudioApi && window.mlStudioApi.on)) ({glow:cursor, spot:cursorSpot}[CUR] || cursorStar)();
+  if (has('cursor') && CUR !== 'off' && !(SCRIPT && SCRIPT.dataset.sparks === 'off')) try { cursorSparks(); } catch(e){}
 };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
 })();

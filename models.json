@@ -2003,8 +2003,8 @@
   "847403797542": {
     "title": "EGLO 900701",
     "size": "150 × 195 × 380 мм + лампа для чтения",
-    "glb": "900701/900701.glb",
-    "poster": "900701/poster.webp",
+    "glb": "900701/900701.glb?v=2",
+    "poster": "900701/poster.webp?v=2",
     "orbit": "-35deg 85deg auto",
     "code": "900701",
     "brand": "EGLO",

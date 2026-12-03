@@ -421,8 +421,8 @@
   "410427861194": {
     "title": "Ambrella TR303048",
     "size": "540 × 480 × 270 мм",
-    "glb": "TR303048/TR303048.glb",
-    "poster": "TR303048/poster.webp",
+    "glb": "TR303048/TR303048.glb?v=2",
+    "poster": "TR303048/poster.webp?v=2",
     "orbit": "20deg 100deg auto",
     "code": "TR303048",
     "brand": "Ambrella",

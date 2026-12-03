@@ -2479,8 +2479,8 @@
   "791304849014": {
     "title": "EGLO 900929",
     "size": "800 × 110 мм",
-    "glb": "900929/900929.glb",
-    "poster": "900929/poster.webp",
+    "glb": "900929/900929.glb?v=2",
+    "poster": "900929/poster.webp?v=2",
     "orbit": "-35deg 85deg auto",
     "code": "900929",
     "brand": "EGLO",

@@ -407,8 +407,8 @@
   "960204007092": {
     "title": "Ambrella TR303042/4",
     "size": "420 × 420 × 260 мм",
-    "glb": "TR303042_4/TR303042_4.glb",
-    "poster": "TR303042_4/poster.webp",
+    "glb": "TR303042_4/TR303042_4.glb?v=2",
+    "poster": "TR303042_4/poster.webp?v=2",
     "orbit": "20deg 100deg auto",
     "code": "TR303042/4",
     "brand": "Ambrella",

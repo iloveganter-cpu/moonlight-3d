@@ -87,7 +87,7 @@
   const FONT_OPTS = [['', 'Как сейчас'], ['brand', 'Фирменный (Avenir Next)'], ...S.FONTS.map(f => [f, f])];
   // формы курсора (те же, что в самом курсоре)
   const SHAPES = window.mlCursorShapes || {star: 'M0,-12 C1,-3 3,-1 12,0 C3,1 1,3 0,12 C-1,3 -3,1 -12,0 C-3,-1 -1,-3 0,-12Z'};
-  const SHAPE_N = [['star', 'Звезда бренда'], ['star8', 'Звезда 8 лучей'], ['crescent', 'Полумесяц'], ['bulb', 'Лампочка'], ['dot', 'Точка'], ['ring', 'Кольцо'], ['diamond', 'Ромб'], ['plus', 'Крестик']];
+  const SHAPE_N = [['snow', 'Снежинка'], ['star', 'Звезда бренда'], ['star8', 'Звезда 8 лучей'], ['crescent', 'Полумесяц'], ['bulb', 'Лампочка'], ['dot', 'Точка'], ['ring', 'Кольцо'], ['diamond', 'Ромб'], ['plus', 'Крестик']];
   const CUR_PRESETS = [
     {n: 'Фирменный', d: 'звезда, точки, кольцо', c: {}},
     {n: 'Лампочка', d: 'тёплый свет за курсором', c: {curShape: 'bulb', curColor: 'warm', curTrail: 'light', curBtn: 'fill', curClick: 'ripple', curSpin: 'still', curLag: .2}},
@@ -550,7 +550,7 @@ footer .tod button.on{background:rgba(188,208,230,.18);color:#fff;border-color:r
     if (f.type === 'note') return `<div class="note">${f.t}</div>`;
     if (f.type === 'cpresets') return `<div class="f"><div class="l">${f.t}</div><div class="cpr">${CUR_PRESETS.map((p, i) => `<button data-cp="${i}">${p.n}<small>${p.d}</small></button>`).join('')}</div></div>`;
     const v = get(f.k), has = v !== undefined && v !== null && v !== '';
-    if (f.type === 'tiles') return `<div class="f" data-f="${f.k}"><div class="tiles" data-k="${f.k}">${SHAPE_N.map(([val, n]) => `<button data-tile="${val}" class="${(v || 'star') === val ? 'on' : ''}${val === 'ring' ? ' ring' : ''}" title="${n}"><svg viewBox="-13 -13 26 26"><path d="${SHAPES[val] || ''}" stroke-linejoin="round"/></svg>${n}</button>`).join('')}</div></div>`;
+    if (f.type === 'tiles') return `<div class="f" data-f="${f.k}"><div class="tiles" data-k="${f.k}">${SHAPE_N.map(([val, n]) => `<button data-tile="${val}" class="${(v || 'snow') === val ? 'on' : ''}${val === 'ring' ? ' ring' : ''}" title="${n}"><svg viewBox="-13 -13 26 26"><path d="${SHAPES[val] || ''}" stroke-linejoin="round"/></svg>${n}</button>`).join('')}</div></div>`;
     if (f.type === 'color' && !f.k.startsWith('colors.')){ const c = v || f.def;
       return `<div class="f" data-f="${f.k}"><label>${f.t}${has ? `<button class="x" data-reset="${f.k}">сбросить</button>` : ''}</label>${f.h ? `<small>${f.h}</small>` : ''}
         <div class="col"><button class="sw${openPk === f.k ? ' on' : ''}" data-sw="${f.k}" style="--c:${esc(c)}" title="Открыть палитру"></button><input type="text" data-k="${f.k}" value="${esc(c)}" maxlength="7" spellcheck="false"></div>${openPk === f.k ? picker(f.k, c) : ''}</div>`; }
@@ -852,7 +852,7 @@ ${TOD_ORDER.map(m => `  /* ${TOD_COLORS[m].name.toUpperCase()} */\n` + TOD_COLOR
   sh.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const seg = b.closest('.seg'); if (seg){ set(seg.dataset.k, JSON.parse(b.dataset.v)); return; }
-    if (b.dataset.tile){ set('curShape', b.dataset.tile === 'star' ? '' : b.dataset.tile); return; }
+    if (b.dataset.tile){ set('curShape', b.dataset.tile === 'snow' ? '' : b.dataset.tile); return; }
     if (b.dataset.cp != null){ push(); const cp = CUR_PRESETS[+b.dataset.cp]; CUR_KEYS.forEach(k => delete st[k]); Object.assign(st, cp.c); save(); S.apply(live()); sync(); toast('Курсор «' + cp.n + '» — подвигайте мышью по сайту'); return; }
     if (b.dataset.goto){ goto(b.dataset.goto); return; }
     if (b.dataset.reset && b.dataset.reset.startsWith('texts.')){ push(); putText(b.dataset.reset.slice(6), ''); sync(); return; }

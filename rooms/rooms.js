@@ -2395,6 +2395,7 @@ if (fine){
     crescent: 'M3,-9.5 A10,10 0 1,0 3,9.5 A11,11 0 0,1 3,-9.5Z',
     diamond: 'M0,-11 L7,0 L0,11 L-7,0Z',
     bulb: 'M0,-11 C5.5,-11 8,-7 8,-3.5 C8,0 5.5,2 4,4.5 L4,6.5 L-4,6.5 L-4,4.5 C-5.5,2 -8,0 -8,-3.5 C-8,-7 -5.5,-11 0,-11Z M-3.5,8 L3.5,8 L3.5,9.4 L-3.5,9.4Z M-2.2,10.6 L2.2,10.6 L2.2,11.8 L-2.2,11.8Z',
+    snow: 'M0.95,0.00 L0.95,-11.50 L-0.95,-11.50 L-0.95,-0.00Z M0.46,-5.86 L-2.65,-8.03 L-3.57,-6.72 L-0.46,-4.54Z M0.46,-4.54 L3.57,-6.72 L2.65,-8.03 L-0.46,-5.86Z M0.43,-9.01 L-1.70,-10.51 L-2.56,-9.28 L-0.43,-7.79Z M0.43,-7.79 L2.56,-9.28 L1.70,-10.51 L-0.43,-9.01Z M0.47,0.82 L10.43,-4.93 L9.48,-6.57 L-0.47,-0.82Z M5.30,-2.53 L5.63,-6.32 L4.04,-6.46 L3.71,-2.67Z M4.17,-1.87 L7.61,-0.27 L8.29,-1.72 L4.84,-3.33Z M8.02,-4.13 L8.25,-6.72 L6.75,-6.86 L6.53,-4.27Z M6.96,-3.52 L9.31,-2.42 L9.95,-3.78 L7.59,-4.88Z M-0.47,0.82 L9.48,6.57 L10.43,4.93 L0.47,-0.82Z M4.84,3.33 L8.29,1.72 L7.61,0.27 L4.17,1.87Z M3.71,2.67 L4.04,6.46 L5.63,6.32 L5.30,2.53Z M7.59,4.88 L9.95,3.78 L9.31,2.42 L6.96,3.52Z M6.53,4.27 L6.75,6.86 L8.25,6.72 L8.02,4.13Z M-0.95,0.00 L-0.95,11.50 L0.95,11.50 L0.95,-0.00Z M-0.46,5.86 L2.65,8.03 L3.57,6.72 L0.46,4.54Z M-0.46,4.54 L-3.57,6.72 L-2.65,8.03 L0.46,5.86Z M-0.43,9.01 L1.70,10.51 L2.56,9.28 L0.43,7.79Z M-0.43,7.79 L-2.56,9.28 L-1.70,10.51 L0.43,9.01Z M-0.47,-0.82 L-10.43,4.93 L-9.48,6.57 L0.47,0.82Z M-5.30,2.53 L-5.63,6.32 L-4.04,6.46 L-3.71,2.67Z M-4.17,1.87 L-7.61,0.27 L-8.29,1.72 L-4.84,3.33Z M-8.02,4.13 L-8.25,6.72 L-6.75,6.86 L-6.53,4.27Z M-6.96,3.52 L-9.31,2.42 L-9.95,3.78 L-7.59,4.88Z M0.48,-0.82 L-9.48,-6.57 L-10.43,-4.93 L-0.48,0.82Z M-4.84,-3.33 L-8.29,-1.72 L-7.61,-0.27 L-4.17,-1.87Z M-3.71,-2.67 L-4.04,-6.46 L-5.63,-6.32 L-5.30,-2.53Z M-7.59,-4.88 L-9.95,-3.78 L-9.31,-2.42 L-6.96,-3.52Z M-6.53,-4.27 L-6.75,-6.86 L-8.25,-6.72 L-8.02,-4.13Z',
     plus: 'M-1.4,-10 H1.4 V-1.4 H10 V1.4 H1.4 V10 H-1.4 V1.4 H-10 V-1.4 H-1.4Z',
   };
   window.mlCursorShapes = SHAPES;
@@ -2431,13 +2432,13 @@ html:not(.ml-star-on) :is(.ml-star,.ml-star-ring,.ml-star-cv){display:none}`;
   let opt = {};
   function readOpts(){
     O = window.mlStudioCfg || {};
-    opt = {off: O.cursor === 'off', shape: SHAPES[O.curShape] ? O.curShape : 'star', size: O.curSize || 1, color: O.curColor || 'auto', hex: O.curHex || '#BCD0E6',
+    opt = {off: O.cursor === 'off', shape: SHAPES[O.curShape] ? O.curShape : 'snow', size: O.curSize || 1, color: O.curColor || 'auto', hex: O.curHex || '#BCD0E6',
       halo: O.curHalo == null ? 1 : O.curHalo, lag: O.curLag || 0, spin: O.curSpin || 'speed', trail: O.curTrail || 'dots', len: O.curTrailLen || 1,
       btn: O.curBtn || 'ring', pull: O.curPull == null ? 1 : O.curPull, click: O.curClick || 'burst', link: O.curLink !== 'none'};
     root.classList.toggle('ml-star-on', !opt.off);
     const big = 26 * opt.size; star.style.width = star.style.height = big + 'px'; star.style.margin = (-big / 2) + 'px 0 0 ' + (-big / 2) + 'px';
     svg.setAttribute('width', big); svg.setAttribute('height', big);
-    pth.setAttribute('d', SHAPES[opt.shape]);
+    pth.setAttribute('d', SHAPES[opt.shape]); pth.setAttribute('paint-order', 'stroke');
     lastDark = null; trail.length = 0;
   }
   // цвет курсора: на тёмном фоне и на светлом
@@ -2483,7 +2484,7 @@ html:not(.ml-star-on) :is(.ml-star,.ml-star-ring,.ml-star-cv){display:none}`;
     const L = isLink && opt.link, k = Math.min(1.22, Math.min(1.08, opt.size) * (L ? 1.2 : 1));
     const sw = (outline ? 2.2 : dark ? 1.2 : 1.4) / k, h = opt.halo;
     const flt = h ? `<filter id="g" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="${((dark ? 1.7 : 1.3) * h).toFixed(2)}" flood-color="${C}" flood-opacity="${dark ? .95 : .7}"/></filter>` : '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32">${flt}<path d="${SHAPES[opt.shape]}" transform="rotate(${L ? 45 : rot0 || 0}) scale(${k.toFixed(3)})" fill="${fill}" stroke="${stroke}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"${h ? ' filter="url(#g)"' : ''}/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32">${flt}<path d="${SHAPES[opt.shape]}" transform="rotate(${L ? 45 : rot0 || 0}) scale(${k.toFixed(3)})" fill="${fill}" stroke="${stroke}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round" paint-order="stroke"${h ? ' filter="url(#g)"' : ''}/></svg>`;
   }
   function curRule(){
     if (opt.off){ curCss.textContent = ''; return; }
@@ -2649,7 +2650,7 @@ if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
   let W = 0, H = 0, dpr = 1;
   const rs = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; };
   rs(); addEventListener('resize', rs);
-  // тёмная тема (Ночь) — тёплые искры-огоньки; любая другая — лунные звёздочки-блёстки в цветах палитры сайта
+  // тёмная тема (Ночь) — тёплые искры-огоньки; любая другая — снежинки в цветах палитры сайта (зимняя тема)
   const hex = (v, d) => { const m = (v || '').trim().match(/^#?([\da-f]{6})$/i); const h = m ? m[1] : d; return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
   let MOON = [188, 208, 230], DEEP = [95, 120, 150];
   const pal = () => { const cs = getComputedStyle(D.documentElement); MOON = hex(cs.getPropertyValue('--mlc-moon'), 'BCD0E6'); DEEP = hex(cs.getPropertyValue('--mlc-moon-deep'), '5F7896'); };
@@ -2679,8 +2680,8 @@ if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
       const px = lx + dx*q, py = ly + dy*q;
       if (fire) P.push({x: px, y: py, px, py, vx: Math.cos(a)*v - dx*.035, vy: Math.sin(a)*v - dy*.035 - .5,
         life: 1, dec: .018 + Math.random()*.03, r: .7 + Math.random()*1.4, dark, fire: true});
-      else if (Math.random() < .7) P.push({x: px, y: py, vx: Math.cos(a)*v*.35 - dx*.015, vy: Math.sin(a)*v*.35 - dy*.015 - .25,
-        life: 1, dec: .012 + Math.random()*.018, r: 1.6 + Math.random()*2.6, dark, rot: Math.random()*1.6, spin: (Math.random() - .5)*.08, tw: Math.random()*6});
+      else if (Math.random() < .6) P.push({x: px, y: py, vx: Math.cos(a)*v*.3 - dx*.012, vy: Math.sin(a)*v*.25 - dy*.012,
+        life: 1, dec: .008 + Math.random()*.012, r: 2.2 + Math.random()*3.2, dark, rot: Math.random()*1.05, spin: (Math.random() - .5)*.05, tw: Math.random()*6});
     }
     if (n){ lx = x; ly = y; if (!raf) raf = requestAnimationFrame(frame); }
   }, {passive:true});
@@ -2693,20 +2694,25 @@ if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
     ctx.lineCap = 'round';
     for (let i = P.length - 1; i >= 0; i--){
       const p = P[i];
-      if (!p.fire){                                   // лунная блёстка: парит вверх, мерцает, вращается
-        p.vy -= .004*dt; p.vx *= Math.pow(.96, dt); p.vy *= Math.pow(.97, dt);
-        p.x += p.vx*dt; p.y += p.vy*dt; p.life -= p.dec*dt; p.rot += p.spin*dt; p.tw += .25*dt;
+      if (!p.fire){                                   // снежинка: медленно падает, покачивается, вращается
+        p.tw += .06*dt; p.vy += .012*dt; p.vx *= Math.pow(.96, dt); p.vy *= Math.pow(.975, dt);
+        p.x += (p.vx + Math.sin(p.tw)*.35)*dt; p.y += p.vy*dt; p.life -= p.dec*dt; p.rot += p.spin*dt;
         if (p.life <= 0){ P.splice(i, 1); continue; }
-        const a = Math.min(1, p.life*1.6)*(.65 + .35*Math.sin(p.tw)), R = p.r*(.55 + .45*p.life)*(p.dark ? 1 : 1.3);
+        const a = Math.min(1, p.life*1.8), R = p.r;
         const C = p.dark ? MOON : DEEP;
         ctx.globalCompositeOperation = p.dark ? 'lighter' : 'source-over';
-        ctx.fillStyle = `rgba(${MOON[0]},${MOON[1]},${MOON[2]},${a*(p.dark ? .25 : .45)})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, R*1.5, 0, 7); ctx.fill();
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${a})`;
-        ctx.beginPath();                                // четырёхлучевая звёздочка, как в логотипе
-        ctx.moveTo(0, -R*1.6); ctx.quadraticCurveTo(R*.18, -R*.18, R*1.6, 0); ctx.quadraticCurveTo(R*.18, R*.18, 0, R*1.6);
-        ctx.quadraticCurveTo(-R*.18, R*.18, -R*1.6, 0); ctx.quadraticCurveTo(-R*.18, -R*.18, 0, -R*1.6); ctx.fill();
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.lineCap = 'round';
+        for (const [col, w] of p.dark ? [[`rgba(${MOON[0]},${MOON[1]},${MOON[2]},${a*.35})`, 2.6], [`rgba(255,255,255,${a})`, .9]]
+                                      : [[`rgba(255,255,255,${a*.9})`, 2.4], [`rgba(${C[0]},${C[1]},${C[2]},${a})`, 1.1]]){
+          ctx.strokeStyle = col; ctx.lineWidth = w*Math.max(.7, R/4); ctx.beginPath();
+          for (let k = 0; k < 6; k++){
+            const an = k*Math.PI/3, ux = Math.cos(an), uy = Math.sin(an);
+            ctx.moveTo(0, 0); ctx.lineTo(ux*R, uy*R);
+            const bx = ux*R*.55, by = uy*R*.55, br = R*.32;
+            for (const sg of [-1, 1]){ const b2 = an + sg*.95; ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(b2)*br, by + Math.sin(b2)*br); }
+          }
+          ctx.stroke();
+        }
         ctx.restore();
         continue;
       }

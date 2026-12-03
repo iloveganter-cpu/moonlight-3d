@@ -2649,6 +2649,11 @@ if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
   let W = 0, H = 0, dpr = 1;
   const rs = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; };
   rs(); addEventListener('resize', rs);
+  // тёмная тема (Ночь) — тёплые искры-огоньки; любая другая — лунные звёздочки-блёстки в цветах палитры сайта
+  const hex = (v, d) => { const m = (v || '').trim().match(/^#?([\da-f]{6})$/i); const h = m ? m[1] : d; return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
+  let MOON = [188, 208, 230], DEEP = [95, 120, 150];
+  const pal = () => { const cs = getComputedStyle(D.documentElement); MOON = hex(cs.getPropertyValue('--mlc-moon'), 'BCD0E6'); DEEP = hex(cs.getPropertyValue('--mlc-moon-deep'), '5F7896'); };
+  pal();
   const P = []; let lx = null, ly = 0, raf = 0, tPrev = 0, dark = false, probeT = 0;
   function probe(x, y){
     const el = D.elementFromPoint(x, y); if (!el) return;
@@ -2666,13 +2671,16 @@ if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
     if (fl && !fl.classList.contains('lit')){ lx = null; return; }
     if (lx === null){ lx = x; ly = y; return; }
     const now = performance.now();
-    if (now - probeT > 150){ probeT = now; probe(x, y); }
+    if (now - probeT > 150){ probeT = now; probe(x, y); if (Math.random() < .05) pal(); }
+    const fire = D.documentElement.dataset.tod === 'night';
     const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy), n = Math.min(5, Math.floor(d/10));
     for (let i = 0; i < n && P.length < 160; i++){
       const q = (i + Math.random())/n, a = Math.random()*Math.PI*2, v = .4 + Math.random()*1.5;
       const px = lx + dx*q, py = ly + dy*q;
-      P.push({x: px, y: py, px, py, vx: Math.cos(a)*v - dx*.035, vy: Math.sin(a)*v - dy*.035 - .5,
-        life: 1, dec: .018 + Math.random()*.03, r: .7 + Math.random()*1.4, dark});
+      if (fire) P.push({x: px, y: py, px, py, vx: Math.cos(a)*v - dx*.035, vy: Math.sin(a)*v - dy*.035 - .5,
+        life: 1, dec: .018 + Math.random()*.03, r: .7 + Math.random()*1.4, dark, fire: true});
+      else if (Math.random() < .7) P.push({x: px, y: py, vx: Math.cos(a)*v*.35 - dx*.015, vy: Math.sin(a)*v*.35 - dy*.015 - .25,
+        life: 1, dec: .012 + Math.random()*.018, r: 1.6 + Math.random()*2.6, dark, rot: Math.random()*1.6, spin: (Math.random() - .5)*.08, tw: Math.random()*6});
     }
     if (n){ lx = x; ly = y; if (!raf) raf = requestAnimationFrame(frame); }
   }, {passive:true});
@@ -2685,6 +2693,23 @@ if (!RM && matchMedia('(pointer:fine)').matches && !window.mlSparksOn){
     ctx.lineCap = 'round';
     for (let i = P.length - 1; i >= 0; i--){
       const p = P[i];
+      if (!p.fire){                                   // лунная блёстка: парит вверх, мерцает, вращается
+        p.vy -= .004*dt; p.vx *= Math.pow(.96, dt); p.vy *= Math.pow(.97, dt);
+        p.x += p.vx*dt; p.y += p.vy*dt; p.life -= p.dec*dt; p.rot += p.spin*dt; p.tw += .25*dt;
+        if (p.life <= 0){ P.splice(i, 1); continue; }
+        const a = Math.min(1, p.life*1.6)*(.65 + .35*Math.sin(p.tw)), R = p.r*(.55 + .45*p.life)*(p.dark ? 1 : 1.3);
+        const C = p.dark ? MOON : DEEP;
+        ctx.globalCompositeOperation = p.dark ? 'lighter' : 'source-over';
+        ctx.fillStyle = `rgba(${MOON[0]},${MOON[1]},${MOON[2]},${a*(p.dark ? .25 : .45)})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, R*1.5, 0, 7); ctx.fill();
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${a})`;
+        ctx.beginPath();                                // четырёхлучевая звёздочка, как в логотипе
+        ctx.moveTo(0, -R*1.6); ctx.quadraticCurveTo(R*.18, -R*.18, R*1.6, 0); ctx.quadraticCurveTo(R*.18, R*.18, 0, R*1.6);
+        ctx.quadraticCurveTo(-R*.18, R*.18, -R*1.6, 0); ctx.quadraticCurveTo(-R*.18, -R*.18, 0, -R*1.6); ctx.fill();
+        ctx.restore();
+        continue;
+      }
       p.px = p.x; p.py = p.y; p.vy += .06*dt; p.vx *= Math.pow(.97, dt); p.vy *= Math.pow(.98, dt);
       p.x += p.vx*dt; p.y += p.vy*dt; p.life -= p.dec*dt;
       if (p.life <= 0){ P.splice(i, 1); continue; }

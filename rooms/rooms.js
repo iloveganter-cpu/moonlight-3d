@@ -1250,7 +1250,24 @@ function extras(){
     const rec = [...D.querySelectorAll('.t-rec')].find(r => /контактная информация/i.test(r.textContent));
     if (rec){ e.preventDefault(); e.stopPropagation(); const hd = D.querySelector('.t3113__header, .tmenu-mobile'); window.scrollTo({top: rec.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 80), behavior: 'smooth'}); }
     else if (/\.tilda\.ws$/.test(location.host)){ e.preventDefault(); location.href = 'https://moonlight-kg.store/podval'; } }, true);
+  // ---------- правки меню шапки без переопубликации Тильды: пункт → один или несколько разделов магазина
+  // «Блоки питания» вели в «Техническое освещение» (открывалось на софитах); в магазине это 3 раздела
+  const ML_MENU_FIX = [{t: /^Блоки питания$/i, h: /216257319492/, to: [
+    ['Блоки питания 24V', '/catalog/405424775834-bloki-pitaniya-24'],
+    ['Блоки питания 48V', '/catalog/489156069464-bloki-pitaniya-48'],
+    ['Драйвера', '/catalog/410768648694-draivera']]}];
+  function mlFixMenu(){
+    D.querySelectorAll('.t3113 a.t-menusub__link-item:not([data-mlfix])').forEach(a => {
+      const f = ML_MENU_FIX.find(f => f.t.test(a.textContent.trim()) && f.h.test(a.getAttribute('href') || '')); if (!f) return;
+      const li = a.closest('li'); let prev = li;
+      f.to.forEach(([t, h], i) => { const n = i ? li.cloneNode(true) : li, b = n.querySelector('a');
+        b.textContent = t; b.setAttribute('href', h); b.dataset.mlfix = '1'; if (i){ prev.after(n); prev = n; } });
+    });
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', mlFixMenu); else mlFixMenu();
+  [800, 2500].forEach(t => setTimeout(mlFixMenu, t));
   function mlCatalog(){
+    mlFixMenu();
     const rec2 = D.querySelector('.t-rec[data-record-type="2861"]');
     if (!rec2 || rec2.querySelector('.ml-cat')) return;
     const cat = rec2.querySelector('.t-catalog');

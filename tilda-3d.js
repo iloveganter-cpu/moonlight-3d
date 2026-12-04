@@ -39,12 +39,12 @@
     ".ml3d-btn_light:hover{background:#f2f2f2;color:#000}",
     ".ml3d-btn svg{width:16px;height:16px}",
     ".ml3d-bar a{color:#000;font-weight:600;white-space:nowrap}",
-    ".ml3d-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);",
+    ".ml3d-overlay{position:fixed;inset:0;overscroll-behavior:contain;z-index:2147483000;background:rgba(0,0,0,.55);",
     "display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}",
     ".ml3d-card{position:relative;width:min(960px,100%);height:min(760px,100%);background:#fff;",
     "border-radius:8px;overflow:hidden;display:flex;flex-direction:column}",
     ".ml3d-card model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent}",
-    ".ml3d-stage{flex:1;min-height:0;position:relative;transition:background .3s}",
+    ".ml3d-stage{flex:1;min-height:0;position:relative;transition:background .3s;touch-action:none}",
     ".ml3d-bg-grey{background:radial-gradient(ellipse at 50% 38%,#eef1f4 0%,#c7ced6 65%,#aab3bd 100%)}",
     ".ml3d-bg-light{background:radial-gradient(ellipse at 50% 38%,#fff 0%,#f1f2f4 60%,#e2e5e9 100%)}",
     ".ml3d-bg-dark{background:radial-gradient(ellipse at 50% 38%,#50585f 0%,#2f3438 60%,#222629 100%)}",
@@ -165,7 +165,7 @@
       '<div class="ml3d-bgs" aria-label="Фон"></div>' +
       '<div class="ml3d-stage"><model-viewer loading="eager" camera-controls auto-rotate auto-rotate-delay="1500" ' +
       'rotation-per-second="20deg" interaction-prompt="none" shadow-intensity="0.6" ' +
-      'environment-image="neutral" exposure="1.1" touch-action="pan-y" ' +
+      'environment-image="neutral" exposure="1.1" touch-action="none" ' +
       'camera-orbit="0deg 92deg auto" min-camera-orbit="auto 20deg auto" ' +
       'max-camera-orbit="auto 160deg auto"></model-viewer></div>' +
       '<div class="ml3d-bar"><span><b></b></span>' +

@@ -84,9 +84,6 @@
     '<p class="m3l-count" aria-live="polite"></p>' +
     '<div class="m3l-grid"></div>' +
     '<div class="m3l-more-wrap"><button type="button" class="m3l-more">Показать ещё</button></div>' +
-    '<aside class="m3l-ask"><p>Нужна модель, которой здесь нет? Сделаем по запросу для вашего проекта.</p>' +
-    '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent("Здравствуйте! Нужна 3D-модель светильника: ") +
-    '" target="_blank" rel="noopener">Написать в WhatsApp</a></aside>' +
     '</div></div>';
 
   var grid = box.querySelector(".m3l-grid");

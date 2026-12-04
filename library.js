@@ -67,7 +67,7 @@
     'готовы к вставке в 3ds Max, Blender и SketchUp. Все светильники есть в наличии в MOONLIGHT.</p>' +
     '<div class="m3l-stats"><span><b>' + all.length + '</b>' + plural(all.length, "модель", "модели", "моделей") + '</span>' +
     '<span><b>' + brands.length + '</b>' + plural(brands.length, "бренд", "бренда", "брендов") + '</span>' +
-    '<span><b>6</b>форматов в архиве</span></div>' +
+    '<span><b>5</b>форматов на выбор</span></div>' +
     '<div class="m3l-formats">' + ["FBX", "BLEND", "GLB", "OBJ", "DAE", "Скрипт для Max"].map(function (f) {
       return "<i>" + f + "</i>"; }).join("") + '</div>' +
     '</header>' +
@@ -106,14 +106,21 @@
       '<h3>' + esc(m.code) + '</h3>' +
       '<p class="m3l-size">' + esc(m.size || "") + '</p></div>' +
       '<div class="m3l-acts">' +
-      '<a class="m3l-dl" href="' + esc(m.zip) + '" rel="nofollow" download>' + ICO.dl + '<span>Скачать</span><em>' + esc(m.zipSize || "") + '</em></a>' +
+      '<a class="m3l-dl" href="' + esc(m.zip) + '" rel="nofollow" download>' + ICO.dl + '<span>Скачать</span><em>' + esc(m.zips ? "5 форматов" : m.zipSize || "") + '</em></a>' +
       (m.url ? '<a class="m3l-go" href="' + esc(m.url) + '" title="Страница товара">' + ICO.go + '</a>' : "") +
       '</div>';
     el.querySelector(".m3l-pic").addEventListener("click", function () {
       ML.track("view_3d", m);
       ML.open(m);
     });
-    el.querySelector(".m3l-dl").addEventListener("click", function () { ML.track("download_3d", m); });
+    el.querySelector(".m3l-dl").addEventListener("click", function (e) {
+      if (m.zips && ML.formats) {
+        e.preventDefault();
+        ML.formats(m, e.currentTarget);
+        return;
+      }
+      ML.track("download_3d", m);
+    });
     return el;
   }
 

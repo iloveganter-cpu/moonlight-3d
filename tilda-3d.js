@@ -59,7 +59,18 @@
     "border-radius:50%;background:rgba(255,255,255,.9);cursor:pointer;font:28px/44px Arial,sans-serif;color:#000}",
     ".ml3d-progress{position:absolute;left:0;top:0;height:3px;background:#000;width:0;transition:width .2s}",
     "@media (max-width:640px){.ml3d-overlay{padding:0}.ml3d-card{width:100%;height:100%;border-radius:0}",
-    ".ml3d-bar{flex-direction:column;gap:2px}}"
+    ".ml3d-bar{flex-direction:column;gap:2px}}",
+    ".ml3d-fmt{position:fixed;z-index:2147483600;width:300px;max-width:calc(100vw - 32px);box-sizing:border-box;",
+    "padding:6px;border-radius:8px;background:#fff;color:#000;box-shadow:0 10px 32px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.08);",
+    "font:13px/1.3 Arial,sans-serif;text-align:left}",
+    ".ml3d-fmt p{margin:0;padding:8px 10px 6px;color:#777;font-size:12px}",
+    ".ml3d-fmt a{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 10px;",
+    "border-radius:5px;color:#000!important;text-decoration:none!important}",
+    ".ml3d-fmt a:hover,.ml3d-fmt a:focus{background:#f2f2f2;outline:0}",
+    ".ml3d-fmt b{font-weight:700;font-size:14px}",
+    ".ml3d-fmt i{grid-column:1;font-style:normal;color:#666;font-size:12px}",
+    ".ml3d-fmt em{grid-row:1/3;grid-column:2;font-style:normal;color:#888;font-size:12px;white-space:nowrap}",
+    ".ml3d-fmt a.ml3d-all{border-top:1px solid #eee;border-radius:0 0 5px 5px;margin-top:4px}"
   ].join("");
 
   function addStyles() {
@@ -89,6 +100,11 @@
 
   function onKey(event) {
     // Capture phase, so Esc closes only the 3D window, not Tilda's popup under it.
+    if (event.key === "Escape" && menu) {
+      event.stopImmediatePropagation();
+      closeFormats();
+      return;
+    }
     if (event.key === "Escape" && overlay) {
       event.stopImmediatePropagation();
       event.preventDefault();
@@ -98,6 +114,7 @@
 
   function close() {
     if (!overlay) return;
+    closeFormats();
     overlay.remove();
     overlay = null;
     window.removeEventListener("keydown", onKey, true);
@@ -195,33 +212,111 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>';
 
+  // Per-program archives (models.json "zips": {fmt: [url, size]}).
+  var FORMATS = [
+    ["max", "3ds Max", "FBX + материалы Corona / V-Ray, текстуры"],
+    ["blender", "Blender", ".blend: материалы и свет настроены"],
+    ["skp", "SketchUp", "DAE + текстуры"],
+    ["glb", "GLB", "один файл: D5, Twinmotion, Blender, веб и AR"],
+    ["obj", "OBJ", "универсальный формат + текстуры"],
+    ["all", "Все форматы", "один архив: всё выше"]
+  ];
+  var menu = null;
+
+  function closeFormats() {
+    if (!menu) return;
+    menu.parentNode.removeChild(menu);
+    menu = null;
+    document.removeEventListener("click", outside, true);
+    window.removeEventListener("keydown", menuKey, true);
+    window.removeEventListener("resize", closeFormats);
+    window.removeEventListener("scroll", closeFormats, true);
+  }
+  function outside(e) {
+    if (menu && !menu.contains(e.target) && !(menu._anchor && menu._anchor.contains(e.target))) closeFormats();
+  }
+  function menuKey(e) {
+    if (e.key === "Escape") { e.stopPropagation(); closeFormats(); }
+  }
+
+  // Drop-down with one archive per program, under (or above) the anchor.
+  function showFormats(model, anchor) {
+    var again = menu && menu._anchor === anchor;
+    closeFormats();
+    if (again) return;
+    menu = document.createElement("div");
+    menu.className = "ml3d-fmt";
+    menu._anchor = anchor;
+    menu.innerHTML = "<p>Бесплатно для дизайнеров. Выберите программу:</p>";
+    FORMATS.forEach(function (f) {
+      var z = model.zips[f[0]];
+      if (!z) return;
+      var a = document.createElement("a");
+      a.href = asset(z[0]);
+      a.setAttribute("download", "");
+      a.rel = "nofollow";
+      if (f[0] === "all") a.className = "ml3d-all";
+      a.innerHTML = "<b></b><em></em><i></i>";
+      a.querySelector("b").textContent = f[1];
+      a.querySelector("i").textContent = f[2];
+      a.querySelector("em").textContent = z[1] || "";
+      a.addEventListener("click", function (e) {
+        e.stopPropagation();
+        track("download_3d", model, f[0]);
+        setTimeout(closeFormats, 0);
+      });
+      menu.appendChild(a);
+    });
+    document.body.appendChild(menu);
+    var r = anchor.getBoundingClientRect();
+    var w = menu.offsetWidth, h = menu.offsetHeight;
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var left = Math.max(16, Math.min(r.left, vw - w - 16));
+    var top = r.bottom + 6;
+    if (top + h > vh - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    menu.style.left = left + "px";
+    menu.style.top = Math.max(8, top) + "px";
+    setTimeout(function () {
+      document.addEventListener("click", outside, true);
+      window.addEventListener("keydown", menuKey, true);
+      window.addEventListener("resize", closeFormats);
+      window.addEventListener("scroll", closeFormats, true);
+    }, 0);
+    var first = menu.querySelector("a");
+    if (first) first.focus({ preventScroll: true });
+  }
+
   // style "button": gallery button; "a": plain link in the viewer's bar.
   function downloadLink(model, style) {
     var link = document.createElement("a");
-    link.href = asset(model.zip);
+    link.href = asset(model.zips && model.zips.all ? model.zips.all[0] : model.zip);
     link.setAttribute("download", "");
     link.rel = "nofollow";
-    link.title = "Бесплатно для дизайнеров: 3ds Max (Corona, V-Ray), Blender, SketchUp — " +
-      "FBX, BLEND, GLB, OBJ, DAE, текстуры" + (model.zipSize ? " · " + model.zipSize : "");
+    link.title = "Бесплатно для дизайнеров: 3ds Max (Corona, V-Ray), Blender, SketchUp, GLB, OBJ";
     if (style === "button") {
       link.className = "ml3d-btn ml3d-btn_light";
       link.innerHTML = DOWNLOAD_ICON + "<span>Скачать 3D</span>";
     } else {
-      link.textContent = "Скачать модель: 3ds Max, Blender, SketchUp" +
-        (model.zipSize ? " · " + model.zipSize : "");
+      link.textContent = model.zips ? "Скачать модель: 3ds Max, Blender, SketchUp…" :
+        "Скачать модель: 3ds Max, Blender, SketchUp" + (model.zipSize ? " · " + model.zipSize : "");
     }
     link.addEventListener("click", function (e) {
       e.stopPropagation();
+      if (model.zips) {
+        e.preventDefault();
+        showFormats(model, link);
+        return;
+      }
       track("download_3d", model);
     });
     return link;
   }
 
-  function track(name, model) {
+  function track(name, model, format) {
     try {
       if (window.gtag) window.gtag("event", name, {
         item_id: model.code || "", item_name: model.title || "", item_brand: model.brand || "",
-        page_path: location.pathname });
+        format: format || "", page_path: location.pathname });
     } catch (e) {}
   }
 
@@ -233,10 +328,10 @@
     box.setAttribute("data-on", "1");
     var css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = BASE + "library.css?v=1";
+    css.href = BASE + "library.css?v=2";
     document.head.appendChild(css);
     var s = document.createElement("script");
-    s.src = BASE + "library.js?v=1";
+    s.src = BASE + "library.js?v=2";
     document.head.appendChild(s);
   }
 
@@ -303,7 +398,7 @@
     models = map || {};
     if (!Object.keys(models).length) return;
     addStyles();
-    window.ML3D = { models: models, open: open, downloadLink: downloadLink, track: track, base: BASE };
+    window.ML3D = { models: models, open: open, downloadLink: downloadLink, formats: showFormats, track: track, base: BASE };
     startLibrary();
     scan();
     new MutationObserver(function () {

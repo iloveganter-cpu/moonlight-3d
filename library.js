@@ -162,5 +162,34 @@
 
   var hash = decodeURIComponent((location.hash || "").slice(1));
   if (hash) { input.value = hash; state.q = hash; }
-  render();
+
+  // Order: most expensive first, across all categories. Prices come live from the
+  // Tilda store (same catalogue as the site), so the order follows price changes.
+  // Products hidden from the store have no price and go last.
+  var STORE = "https://store.tildaapi.one/api/getproductslist/?storepartuid=111565813801&recid=1&size=500&slice=";
+  function getSlice(n) {
+    return fetch(STORE + n).then(function (r) { return r.json(); });
+  }
+  function byPrice(prices) {
+    all.forEach(function (m) { m.price = prices[m.uid] || 0; });
+    all.sort(function (a, b) {
+      return b.price - a.price || (a.brand + a.code).localeCompare(b.brand + b.code);
+    });
+  }
+  var done = false;
+  function first() { if (!done) { done = true; render(); } }
+  countEl.textContent = "Загружаю модели…";
+  getSlice(1).then(function (j) {
+    var pages = Math.ceil((j.total || 0) / 500), rest = [];
+    for (var n = 2; n <= pages && n <= 10; n++) rest.push(getSlice(n));
+    return Promise.all(rest).then(function (more) { return [j].concat(more); });
+  }).then(function (parts) {
+    var prices = {};
+    parts.forEach(function (j) {
+      (j.products || []).forEach(function (p) { prices[p.uid] = parseFloat(p.price) || 0; });
+    });
+    byPrice(prices);
+    if (done) render(); else first();
+  }).catch(first);
+  setTimeout(first, 3000);
 })();

@@ -331,7 +331,7 @@
     css.href = BASE + "library.css?v=2";
     document.head.appendChild(css);
     var s = document.createElement("script");
-    s.src = BASE + "library.js?v=2";
+    s.src = BASE + "library.js?v=3";
     document.head.appendChild(s);
   }
 

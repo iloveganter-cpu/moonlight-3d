@@ -2445,7 +2445,7 @@ function extras(){
         cancelAnimationFrame(raf);
         const t0 = performance.now();
         const step = t => { const k = (t - t0) / 1000;
-          mv.cameraOrbit = wall ? `${(25 * Math.cos(k / 2.2)).toFixed(2)}deg 80deg 82%` : `${(20 + 40 * k).toFixed(2)}deg 76deg 80%`;
+          mv.cameraOrbit = wall ? `${(25 * Math.cos(k / 2.2)).toFixed(2)}deg 80deg auto` : `${(20 + 40 * k).toFixed(2)}deg 76deg auto`;
           mv.jumpCameraToGoal && mv.jumpCameraToGoal();
           if (!RM) raf = requestAnimationFrame(step); };
         raf = requestAnimationFrame(step);

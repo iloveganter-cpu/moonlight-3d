@@ -2285,16 +2285,20 @@ function extras(){
       const r = form.closest('.t-rec'); if (r) r.classList.add('mp-src-rec');
       const box = host.querySelector('#mpForm'); box.innerHTML = ''; box.appendChild(form);
       const inputs = form.querySelector('.t-form__inputsbox');
-      const ta = form.querySelector('textarea');
-      const add = (name, ph) => {
-        const g = D.createElement('div'); g.className = 't-input-group t-input-group_in mp-extra';
-        g.innerHTML = `<div class="t-input-block"><input type="text" name="${name}" class="t-input" placeholder="${ph}" aria-label="${ph}"></div>`;
+      const ta = form.querySelector('textarea:not([name^="form-spec"])');
+      // свои поля — перед кнопкой (или перед родным комментарием, если он есть в форме)
+      const sub = form.querySelector('.t-form__submit');
+      const add = (name, ph, area) => {
+        const g = D.createElement('div'); g.className = 't-input-group t-input-group_' + (area ? 'ta' : 'in') + ' mp-extra';
+        g.innerHTML = `<div class="t-input-block">${area ? `<textarea name="${name}" class="t-input" rows="3" placeholder="${ph}" aria-label="${ph}"></textarea>` : `<input type="text" name="${name}" class="t-input" placeholder="${ph}" aria-label="${ph}">`}</div>`;
         const tg = ta && ta.closest('.t-input-group');
-        tg ? tg.before(g) : (inputs || form).appendChild(g);
+        if (tg) tg.before(g); else if (sub && sub.parentNode) sub.parentNode.insertBefore(g, sub); else (inputs || form).appendChild(g);
       };
       add('Studio', 'Студия или компания');
       add('Portfolio', 'Instagram или сайт с работами');
       if (ta){ ta.placeholder = 'Комментарий: какие проекты ведёте, что нужно'; ta.setAttribute('aria-label', ta.placeholder); }
+      else add('Comment', 'Комментарий: какие проекты ведёте, что нужно', true);
+      const nm = form.querySelector('input[name="Name"]'); if (nm) nm.placeholder = 'Ваше имя';
       const tag = D.createElement('input'); tag.type = 'hidden'; tag.name = 'Заявка'; tag.value = 'Программа для дизайнеров'; form.appendChild(tag);
       const btn = form.querySelector('.t-submit'); if (btn){ const t = btn.querySelector('.t-btnflex__text') || btn; t.textContent = 'Отправить заявку'; }
       form.querySelectorAll('[style]').forEach(e => { if (e.matches('input,textarea,.t-submit,.t-input')) e.removeAttribute('style'); });

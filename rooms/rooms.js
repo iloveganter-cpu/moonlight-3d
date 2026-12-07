@@ -1754,6 +1754,7 @@ function extras(){
           card.querySelectorAll('.mk-col').forEach(b => { b.setAttribute('aria-checked', b.dataset.col === col); b.onclick = () => { col = b.dataset.col; update(); }; });
           card.querySelector('.mk-x').onclick = close;
           card.querySelector('.mk-add').onclick = e => add(x, col, e.currentTarget);
+          if (x.c[col].id) card.dataset.id = x.c[col].id; else delete card.dataset.id;   // tilda-3d.js: кнопка «3D-модель»
         };
         // смена цвета — правим на месте, не пересоздаём кнопки (иначе курсор теряет кнопку под собой)
         const update = () => {
@@ -1764,6 +1765,7 @@ function extras(){
           card.querySelector('.mk-pop-price').innerHTML = `${fmt(v.p)} <small>сом</small>`;
           card.querySelector('.mk-wa').href = `https://wa.me/${WA}?text=` + encodeURIComponent(`Здравствуйте! Интересует ${NM} ${x.n}, ${c.n.toLowerCase()}${v.s ? ` (арт. ${v.s})` : ''}`);
           card.querySelectorAll('.mk-col').forEach(b => b.setAttribute('aria-checked', b.dataset.col === col));
+          if (v.id) card.dataset.id = v.id; else delete card.dataset.id;
         };
         draw(); pop.hidden = false; D.documentElement.classList.add('mk-lock');
         requestAnimationFrame(() => pop.classList.add('on'));

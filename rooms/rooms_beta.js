@@ -2355,16 +2355,16 @@ function extras(){
       cancelAnimationFrame(swayRaf);
       if (m.wall){
         mv.removeAttribute('auto-rotate');
-        mv.setAttribute('orientation', `0deg 0deg ${m.face || 0}deg`); // разворот модели лицом к камере (у розетки Kranz лицо смотрит назад по оси glb)
-        mv.setAttribute('min-camera-orbit', '-70deg 40deg auto'); mv.setAttribute('max-camera-orbit', '70deg 110deg auto');
-        mv.cameraOrbit = '25deg 80deg auto';
+        const f = m.face || 0; // лицевая сторона: у розетки Kranz смотрит назад по оси glb. Угол не ограничиваем — model-viewer режет тета за ±180°
+        mv.setAttribute('min-camera-orbit', 'auto 40deg auto'); mv.setAttribute('max-camera-orbit', 'auto 110deg auto');
+        mv.cameraOrbit = `${f + 25}deg 80deg auto`;
         if (!RM && !touched){
           const t0 = performance.now();
-          const step = t => { if (touched) return; mv.cameraOrbit = `${(25 * Math.cos((t - t0) / 2600)).toFixed(2)}deg 80deg auto`; swayRaf = requestAnimationFrame(step); };
+          const step = t => { if (touched) return; mv.cameraOrbit = `${(f + 25 * Math.cos((t - t0) / 2600)).toFixed(2)}deg 80deg auto`; swayRaf = requestAnimationFrame(step); };
           swayRaf = requestAnimationFrame(step);
         }
       } else {
-        mv.setAttribute('auto-rotate', ''); mv.removeAttribute('orientation');
+        mv.setAttribute('auto-rotate', '');
         mv.setAttribute('min-camera-orbit', 'auto 40deg auto'); mv.setAttribute('max-camera-orbit', 'auto 110deg auto');
         mv.cameraOrbit = '30deg 78deg auto';
       }

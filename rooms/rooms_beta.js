@@ -2327,7 +2327,7 @@ function extras(){
       {code: 'LH72453', kind: 'подвесная'},
       {code: 'LH53292', kind: 'на штанге'},
       {code: 'LH53294', kind: 'бра', wall: 1},
-      {code: 'KR-78-0704-2', kind: 'розетка', wall: 1},
+      {code: 'KR-78-0704-2', kind: 'розетка', wall: 1, face: 180},
     ];
     const bp = host.querySelector('.mp-bp'), stage = bp.querySelector('.mp-bp-stage'), poster = bp.querySelector('.mp-bp-poster');
     let mv = null, bpList = [], bpCur = -1, bpTimer = 0, touched = false;
@@ -2355,11 +2355,12 @@ function extras(){
       cancelAnimationFrame(swayRaf);
       if (m.wall){
         mv.removeAttribute('auto-rotate');
-        mv.setAttribute('min-camera-orbit', '-70deg 40deg auto'); mv.setAttribute('max-camera-orbit', '70deg 110deg auto');
-        mv.cameraOrbit = '25deg 80deg auto';
+        const f = m.face || 0; // лицевая сторона модели (у розетки Kranz смотрит назад по оси glb)
+        mv.setAttribute('min-camera-orbit', `${f - 70}deg 40deg auto`); mv.setAttribute('max-camera-orbit', `${f + 70}deg 110deg auto`);
+        mv.cameraOrbit = `${f + 25}deg 80deg auto`;
         if (!RM && !touched){
           const t0 = performance.now();
-          const step = t => { if (touched) return; mv.cameraOrbit = `${(25 * Math.cos((t - t0) / 2600)).toFixed(2)}deg 80deg auto`; swayRaf = requestAnimationFrame(step); };
+          const step = t => { if (touched) return; mv.cameraOrbit = `${(f + 25 * Math.cos((t - t0) / 2600)).toFixed(2)}deg 80deg auto`; swayRaf = requestAnimationFrame(step); };
           swayRaf = requestAnimationFrame(step);
         }
       } else {

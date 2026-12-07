@@ -11,7 +11,7 @@
   var ML = window.ML3D;
   if (!box || !ML) return;
 
-  var CATS = ["Люстры", "Подвесы", "Бра", "Торшеры", "Настольные лампы", "Встраиваемые", "Трековые", "Споты", "Уличные"];
+  var CATS = ["Люстры", "Подвесы", "Бра", "Торшеры", "Настольные лампы", "Встраиваемые", "Трековые", "Споты", "Уличные", "Розетки"];
   var PAGE = 24;
   var WA = "996500037733";
   var esc = function (s) {
@@ -27,7 +27,7 @@
 
   var all = Object.keys(ML.models).map(function (uid) {
     var m = ML.models[uid]; m.uid = uid; return m;
-  }).filter(function (m) { return m.zip && m.code; });
+  }).filter(function (m) { return m.zip && m.code && m.lib !== 0; });   // lib:0 = other colours of one article
   all.sort(function (a, b) {
     return CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || (a.brand + a.code).localeCompare(b.brand + b.code);
   });
@@ -62,9 +62,9 @@
     '<div class="mk-root m3l-root"><div class="m3l">' +
     '<header class="m3l-hero">' +
     '<p class="m3l-kicker">Для дизайнеров и архитекторов</p>' +
-    '<h1>3D-модели светильников</h1>' +
+    '<h1>3D-модели светильников и розеток</h1>' +
     '<p class="m3l-lead">Бесплатно и без регистрации. Модели в реальном размере с материалами и текстурами, ' +
-    'готовы к вставке в 3ds Max, Blender и SketchUp. Все светильники есть в наличии в MOONLIGHT.</p>' +
+    'готовы к вставке в 3ds Max, Blender и SketchUp. Всё это есть в наличии в MOONLIGHT.</p>' +
     '<div class="m3l-stats"><span><b>' + all.length + '</b>' + plural(all.length, "модель", "модели", "моделей") + '</span>' +
     '<span><b>' + brands.length + '</b>' + plural(brands.length, "бренд", "бренда", "брендов") + '</span>' +
     '<span><b>5</b>форматов на выбор</span></div>' +
@@ -74,6 +74,7 @@
     '<details class="m3l-how"><summary>Как вставить модель в проект</summary><div class="m3l-how-grid">' +
     HOWTO.map(function (h) { return '<section><h3>' + h[0] + '</h3>' + h[1] + '</section>'; }).join("") +
     '</div></details>' +
+    '<div class="m3l-series" hidden></div>' +
     '<div class="m3l-bar">' +
     '<label class="m3l-search">' + ICO.find + '<input type="search" placeholder="Артикул или название" aria-label="Поиск модели"></label>' +
     '<div class="m3l-chips" data-k="cat"><button type="button" class="on" data-v="">Все</button>' +
@@ -156,6 +157,29 @@
     t = setTimeout(function () { state.q = input.value; state.shown = PAGE; render(); }, 150);
   });
   moreBtn.addEventListener("click", function () { state.shown += PAGE; render(); });
+
+  // Whole series in one archive (series.json): e.g. Kranz Round, all articles x all colours.
+  var serBox = box.querySelector(".m3l-series");
+  fetch(ML.base + "series.json").then(function (r) { return r.json(); }).then(function (list) {
+    if (!list || !list.length) return;
+    serBox.innerHTML = '<h2>Серии целиком</h2>' + list.map(function (s) {
+      return '<article class="m3l-ser" id="series-' + esc(s.id) + '">' +
+        '<img loading="lazy" alt="' + esc(s.title) + '" src="' + esc(asset(s.poster)) + '">' +
+        '<div class="m3l-ser-info"><p class="m3l-brand">' + esc(s.brand) + ' · ' + esc(s.cat) + '</p>' +
+        '<h3>' + esc(s.title) + ' — вся серия</h3><p class="m3l-size">' + esc(s.text) + '</p>' +
+        '<div class="m3l-acts"><a class="m3l-dl" href="' + esc(s.zip) + '" rel="nofollow" download>' + ICO.dl +
+        '<span>Скачать серию</span><em>' + esc(s.zipSize || "") + '</em></a>' +
+        (s.page ? '<a class="m3l-go" href="' + esc(s.page) + '" title="Страница серии">' + ICO.go + '</a>' : '') +
+        '</div></div></article>';
+    }).join("");
+    serBox.hidden = false;
+    [].forEach.call(serBox.querySelectorAll(".m3l-dl"), function (a, i) {
+      a.addEventListener("click", function () {
+        var s = list[i];
+        ML.track("download_3d", { code: s.id + "-series", title: s.title, brand: s.brand }, "series");
+      });
+    });
+  }).catch(function () {});
 
   var hash = decodeURIComponent((location.hash || "").slice(1));
   if (hash) { input.value = hash; state.q = hash; }

@@ -1775,6 +1775,17 @@ function extras(){
       D.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); });
 
       paint(); filter();
+      // 3D всей серии одним архивом (series.json в moonlight-3d), блок как «Не знаете, сколько нужно…»
+      fetch('https://iloveganter-cpu.github.io/moonlight-3d/series.json').then(r => r.json()).then(list => {
+        const s3 = (list || []).find(x => x.id === SID), help = host.querySelector('.mk-help');
+        if (!s3 || !help) return;
+        const el = D.createElement('div');
+        el.className = 'mk-help mk-3dser';
+        el.innerHTML = `<div><b>3D-модели всей серии для дизайнеров</b><span>${esc(s3.text)}</span></div>
+    <a href="${esc(s3.zip)}" rel="nofollow" download><span>Скачать архив · ${esc(s3.zipSize)}</span></a>`;
+        help.parentNode.insertBefore(el, help);
+        el.querySelector('a').addEventListener('click', () => { try { window.gtag && gtag('event', 'download_3d', {item_id: SID + '-series', item_name: s3.title, item_brand: s3.brand, format: 'series', page_path: location.pathname}); } catch (e) {} });
+      }).catch(() => {});
     }
   })();
   // ---------- страница категории на тест-сайте: <div id="ml-cat" data-cat="lustra"></div>; данные — rooms/cats/<slug>.json

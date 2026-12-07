@@ -521,6 +521,8 @@ function buildSwap(){
 }
 async function swapTo(code){
   st.v[st.room] = code;
+  // новую люстру сразу показываем включённой
+  const L = SWAP[st.room].light; if (!st.on[L]){ st.on[L] = true; st.dim[L] = Math.max(st.dim[L] || 0, .8); sceneName = ''; }
   frame.classList.add('lr-swapping');
   await loadRoom(st.room, true);
   frame.classList.remove('lr-swapping');

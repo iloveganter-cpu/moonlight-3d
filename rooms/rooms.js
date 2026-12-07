@@ -2995,7 +2995,7 @@ function mlSeo(){
       let m = document.querySelector('meta[name="description"]');
       if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }
       if (name && !(m.content || '').trim())
-        m.content = name + ' в Бишкеке: каталог с ценами и фото в магазине освещения MOONLIGHT. Шоурумы в ТЦ «МегаКомфорт» и БЦ Avangard, консультация и подбор в WhatsApp.';
+        m.content = name + ' в Бишкеке: каталог с ценами и фото в магазине освещения MOONLIGHT. Шоурумы в ТЦ «МегаКомфорт» и БЦ Avangard, консультация в WhatsApp.';
     }
   } catch (e) {}
 }

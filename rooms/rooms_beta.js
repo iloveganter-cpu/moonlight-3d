@@ -2349,26 +2349,24 @@ function extras(){
       if (mv){ mv.src = ROOT + m.glb; bpMode(m); }
       setTimeout(() => stage.classList.remove('swap'), 350);
     };
-    // настенные: без кругового вращения, плавное покачивание ±35° перед лицевой стороной
-    let swayRaf = 0;
+    // вращение — своё, камерой (auto-rotate model-viewer крутит саму модель и копит поворот, настенные тогда оказываются задом).
+    // Круглые — оборот 18°/с; настенные — покачивание ±25° перед лицевой стороной (face: где лицо по оси glb)
+    let spinRaf = 0, grabbed = false; // grabbed — взяли модель мышкой: дальше крутит сам посетитель
     const bpMode = m => {
-      cancelAnimationFrame(swayRaf);
-      if (m.wall){
-        mv.removeAttribute('auto-rotate'); mv.resetTurntableRotation && mv.resetTurntableRotation(0); // auto-rotate крутит саму модель — после него поворот остаётся
-        const f = m.face || 0; // лицевая сторона: у розетки Kranz смотрит назад по оси glb. Угол не ограничиваем — model-viewer режет тета за ±180°
-        mv.setAttribute('min-camera-orbit', 'auto 40deg auto'); mv.setAttribute('max-camera-orbit', 'auto 110deg auto');
-        mv.cameraOrbit = `${f + 25}deg 80deg auto`;
-        if (!RM && !touched){
-          const t0 = performance.now();
-          const step = t => { if (touched) return; mv.cameraOrbit = `${(f + 25 * Math.cos((t - t0) / 2600)).toFixed(2)}deg 80deg auto`; swayRaf = requestAnimationFrame(step); };
-          swayRaf = requestAnimationFrame(step);
-        }
-      } else {
-        mv.setAttribute('auto-rotate', '');
-        mv.setAttribute('min-camera-orbit', 'auto 40deg auto'); mv.setAttribute('max-camera-orbit', 'auto 110deg auto');
-        mv.cameraOrbit = '30deg 78deg auto';
-      }
+      cancelAnimationFrame(spinRaf);
+      const f = m.face || 0, wall = !!m.wall;
+      mv.cameraOrbit = `${f + (wall ? 25 : 30)}deg ${wall ? 80 : 78}deg auto`;
       mv.jumpCameraToGoal && mv.jumpCameraToGoal();
+      if (RM || grabbed) return;
+      const t0 = performance.now();
+      const step = t => {
+        if (grabbed) return;
+        const k = (t - t0) / 1000;
+        mv.cameraOrbit = wall ? `${(f + 25 * Math.cos(k / 2.6)).toFixed(2)}deg 80deg auto` : `${(30 + 18 * k).toFixed(2)}deg 78deg auto`;
+        mv.jumpCameraToGoal && mv.jumpCameraToGoal();
+        spinRaf = requestAnimationFrame(step);
+      };
+      spinRaf = requestAnimationFrame(step);
     };
     const bpRun = () => { clearInterval(bpTimer); if (!RM && !touched) bpTimer = setInterval(() => bpShow(bpCur + 1), 9000); };
     const bpInit = M => {
@@ -2380,10 +2378,10 @@ function extras(){
       bpShow(0);
       needMV().then(() => {
         mv = D.createElement('model-viewer');
-        ['camera-controls', 'auto-rotate'].forEach(a => mv.setAttribute(a, ''));
-        Object.entries({'rotation-per-second': '18deg', 'interaction-prompt': 'none', 'shadow-intensity': '0', 'environment-image': 'neutral', 'exposure': '1.05', 'camera-orbit': '30deg 78deg auto', 'min-camera-orbit': 'auto 40deg auto', 'max-camera-orbit': 'auto 110deg auto', 'disable-zoom': '', 'touch-action': 'pan-y', 'loading': 'eager', 'alt': '3D-модель светильника'}).forEach(([k, v]) => mv.setAttribute(k, v));
+        mv.setAttribute('camera-controls', '');
+        Object.entries({'interaction-prompt': 'none', 'shadow-intensity': '0', 'environment-image': 'neutral', 'exposure': '1.05', 'camera-orbit': '30deg 78deg auto', 'min-camera-orbit': 'auto 40deg auto', 'max-camera-orbit': 'auto 110deg auto', 'disable-zoom': '', 'touch-action': 'pan-y', 'loading': 'eager', 'alt': '3D-модель светильника'}).forEach(([k, v]) => mv.setAttribute(k, v));
         mv.addEventListener('load', () => stage.classList.add('live'));
-        mv.addEventListener('pointerdown', () => { touched = true; bpRun(); stage.classList.add('used'); });
+        mv.addEventListener('pointerdown', () => { touched = grabbed = true; bpRun(); stage.classList.add('used'); });
         mv.src = ROOT + bpList[bpCur].glb;
         stage.insertBefore(mv, stage.firstChild);
         bpMode(bpList[bpCur]);

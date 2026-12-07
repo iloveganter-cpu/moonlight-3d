@@ -328,10 +328,10 @@
     box.setAttribute("data-on", "1");
     var css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = BASE + "library.css?v=3";
+    css.href = BASE + "library.css?v=4";
     document.head.appendChild(css);
     var s = document.createElement("script");
-    s.src = BASE + "library.js?v=4";
+    s.src = BASE + "library.js?v=5";
     document.head.appendChild(s);
   }
 

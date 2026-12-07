@@ -82,3 +82,7 @@
 .m3l-ser .m3l-size{font-size:14px;line-height:1.6}
 .m3l-ser .m3l-acts{padding:18px 0 18px}
 @media (max-width:640px){.m3l-ser{grid-template-columns:1fr}.m3l-ser-info{padding:16px 16px 0}}
+.m3l-sw{display:flex;align-items:center;gap:7px;margin:2px 0 8px}
+.m3l-sw button{width:20px;height:20px;padding:0;border-radius:50%;border:1px solid rgba(128,128,128,.45);cursor:pointer;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}
+.m3l-sw button[aria-checked="true"]{box-shadow:0 0 0 2px var(--mk-bg,#fff),0 0 0 3.5px var(--a)}
+.m3l-sw span{margin-left:4px;font-size:12px;letter-spacing:.04em;color:var(--u)}

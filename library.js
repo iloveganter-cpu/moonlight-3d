@@ -28,6 +28,14 @@
   var all = Object.keys(ML.models).map(function (uid) {
     var m = ML.models[uid]; m.uid = uid; return m;
   }).filter(function (m) { return m.zip && m.code && m.lib !== 0; });   // lib:0 = other colours of one article
+  // colour variants of one article (models.json "group" + "color": [name, hex]) -> swatches on one card
+  var groups = {};
+  Object.keys(ML.models).forEach(function (uid) {
+    var m = ML.models[uid];
+    if (m.group && m.color && m.zip) (groups[m.group] = groups[m.group] || []).push(m);
+  });
+  Object.keys(groups).forEach(function (g) { groups[g].sort(function (a, b) { return a.code.localeCompare(b.code); }); });
+  all.forEach(function (m) { if (m.group && groups[m.group] && groups[m.group].length > 1) m.variants = groups[m.group]; });
   all.sort(function (a, b) {
     return CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || (a.brand + a.code).localeCompare(b.brand + b.code);
   });
@@ -93,7 +101,12 @@
   var input = box.querySelector(".m3l-search input");
   var state = { cat: "", brand: "", q: "", shown: PAGE };
 
-  function card(m) {
+  function card(m0) {
+    var m = m0;
+    if (m0.variants && state.q) {                 // search hit on a particular colour: start the card on it
+      var hit = m0.variants.filter(function (v) { return norm(v.code).indexOf(norm(state.q)) >= 0; })[0];
+      if (hit) m = hit;
+    }
     var el = document.createElement("article");
     el.className = "m3l-card";
     el.innerHTML =
@@ -102,6 +115,10 @@
       '<span class="m3l-3d">' + ICO.cube + '3D</span></button>' +
       '<div class="m3l-info"><p class="m3l-brand">' + esc(m.brand) + ' · ' + esc(m.cat) + '</p>' +
       '<h3>' + esc(m.code) + '</h3>' +
+      (m0.variants ? '<div class="m3l-sw" role="radiogroup" aria-label="Цвет">' + m0.variants.map(function (v, i) {
+        return '<button type="button" role="radio" data-i="' + i + '" aria-checked="' + (v === m) + '" title="' + esc(v.color[0]) +
+          '" aria-label="' + esc(v.color[0]) + '" style="background:' + esc(v.color[1]) + '"></button>';
+      }).join("") + '<span>' + esc(m.color[0]) + '</span></div>' : "") +
       '<p class="m3l-size">' + esc(m.size || "") + '</p></div>' +
       '<div class="m3l-acts">' +
       '<a class="m3l-dl" href="' + esc(m.zip) + '" rel="nofollow" download>' + ICO.dl + '<span>Скачать</span><em>' + esc(m.zips ? "5 форматов" : m.zipSize || "") + '</em></a>' +
@@ -119,6 +136,21 @@
       }
       ML.track("download_3d", m);
     });
+    [].forEach.call(el.querySelectorAll(".m3l-sw button"), function (b) {
+      b.addEventListener("click", function () {
+        m = m0.variants[+b.getAttribute("data-i")];
+        var img = el.querySelector(".m3l-pic img");
+        img.src = asset(m.poster); img.alt = m.title;
+        el.querySelector(".m3l-pic").setAttribute("aria-label", "Смотреть 3D " + m.code);
+        el.querySelector(".m3l-info h3").textContent = m.code;
+        el.querySelector(".m3l-sw span").textContent = m.color[0];
+        el.querySelector(".m3l-size").textContent = m.size || "";
+        var go = el.querySelector(".m3l-go");
+        if (go && m.url) go.href = m.url;
+        el.querySelector(".m3l-dl").href = m.zip;
+        [].forEach.call(el.querySelectorAll(".m3l-sw button"), function (x) { x.setAttribute("aria-checked", x === b); });
+      });
+    });
     return el;
   }
 
@@ -128,7 +160,8 @@
     var q = norm(state.q);
     return all.filter(function (m) {
       return (!state.cat || m.cat === state.cat) && (!state.brand || m.brand === state.brand) &&
-        (!q || norm(m.code + m.title + m.brand + m.cat).indexOf(q) >= 0);
+        (!q || norm(m.code + m.title + m.brand + m.cat + (m.variants ? m.variants.map(function (v) {
+          return v.code + v.color[0]; }).join("") : "")).indexOf(q) >= 0);
     });
   }
 

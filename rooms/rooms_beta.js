@@ -2354,7 +2354,7 @@ function extras(){
     const bpMode = m => {
       cancelAnimationFrame(swayRaf);
       if (m.wall){
-        mv.removeAttribute('auto-rotate');
+        mv.removeAttribute('auto-rotate'); mv.resetTurntableRotation && mv.resetTurntableRotation(0); // auto-rotate крутит саму модель — после него поворот остаётся
         const f = m.face || 0; // лицевая сторона: у розетки Kranz смотрит назад по оси glb. Угол не ограничиваем — model-viewer режет тета за ±180°
         mv.setAttribute('min-camera-orbit', 'auto 40deg auto'); mv.setAttribute('max-camera-orbit', 'auto 110deg auto');
         mv.cameraOrbit = `${f + 25}deg 80deg auto`;

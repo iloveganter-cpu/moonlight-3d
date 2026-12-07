@@ -2944,9 +2944,66 @@ function mlAnalytics(){
   if (window.jQuery) try { jQuery(document).on('tildaform:aftersuccess', 'form', done); } catch(e){}
 }
 
+/* Moonlight: SEO-разметка (07.12.2026).
+   1) JSON-LD: организация + 2 шоурума (адрес, часы, телефон) — на всех страницах.
+   2) Разделы /catalog/…: заголовок «… в Бишкеке — MOONLIGHT» и описание, если Тильда их не задала. */
+function mlSeo(){
+  try {
+    const SITE = 'https://moonlight-kg.store';
+    if (!document.getElementById('ml-ld-org')) {
+      const WEEK = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const hours = (o, c, so, sc) => [
+        {'@type': 'OpeningHoursSpecification', dayOfWeek: WEEK, opens: o, closes: c},
+        {'@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday'], opens: so, closes: sc}
+      ];
+      const store = (id, name, street, h) => ({
+        '@type': ['Store', 'HomeGoodsStore'], '@id': SITE + '/#' + id, name: name,
+        url: SITE + '/', telephone: '+996 500 487 487',
+        image: 'https://static.tildacdn.net/tild3662-3839-4163-b662-623431356631/moonlight_logo2_slog.png',
+        address: {'@type': 'PostalAddress', streetAddress: street, addressLocality: 'Бишкек', addressCountry: 'KG'},
+        openingHoursSpecification: h,
+        parentOrganization: {'@id': SITE + '/#org'},
+        priceRange: '$$'
+      });
+      const ld = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Organization', '@id': SITE + '/#org', name: 'MOONLIGHT', alternateName: 'Moonlight — освещение в Бишкеке',
+            url: SITE + '/', logo: 'https://static.tildacdn.net/tild3662-3839-4163-b662-623431356631/moonlight_logo2_slog.png',
+            description: 'Магазин освещения в Бишкеке: люстры, бра, торшеры, трековые и магнитные системы 48V, светодиодные ленты и профили, розетки и выключатели. Шоурумы в ТЦ «МегаКомфорт» и БЦ Avangard.',
+            telephone: '+996 500 487 487',
+            contactPoint: [{'@type': 'ContactPoint', telephone: '+996 500 03 77 33', contactType: 'customer service', areaServed: 'KG', availableLanguage: ['ru', 'ky']}],
+            sameAs: ['https://www.instagram.com/moon_light_kg/', 'https://wa.me/996500037733'],
+            department: [{'@id': SITE + '/#megakomfort'}, {'@id': SITE + '/#avangard'}]
+          },
+          store('megakomfort', 'MOONLIGHT — ТЦ «МегаКомфорт»', 'ул. Шопокова, 89, ТЦ «МегаКомфорт», 2 этаж, бутики B23, B34, B35', hours('09:00', '18:00', '10:00', '17:00')),
+          store('avangard', 'MOONLIGHT — БЦ Avangard', 'ул. Токтогула, 125/1, БЦ Avangard, Tower B, 1 этаж', hours('10:00', '18:00', '10:00', '17:00')),
+          {'@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'MOONLIGHT', inLanguage: 'ru', publisher: {'@id': SITE + '/#org'}}
+        ]
+      };
+      const s = document.createElement('script');
+      s.type = 'application/ld+json'; s.id = 'ml-ld-org';
+      s.textContent = JSON.stringify(ld);
+      document.head.appendChild(s);
+    }
+
+    // Разделы магазина: /catalog/<id>-<slug>
+    if (/^\/catalog\/\d+/.test(location.pathname)) {
+      const name = (document.title || '').replace(/\s*[—|-]\s*MOONLIGHT.*$/i, '').trim();
+      if (name && !/бишкек/i.test(document.title)) document.title = name + ' в Бишкеке — купить в MOONLIGHT';
+      let m = document.querySelector('meta[name="description"]');
+      if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }
+      if (name && !(m.content || '').trim())
+        m.content = name + ' в Бишкеке: каталог с ценами и фото в магазине освещения MOONLIGHT. Шоурумы в ТЦ «МегаКомфорт» и БЦ Avangard, консультация и подбор в WhatsApp.';
+    }
+  } catch (e) {}
+}
+
 const only = SCRIPT && SCRIPT.dataset.only, has = k => !only || only.split(',').includes(k);
 const go = () => {
   try { mlAnalytics(); } catch(e){}
+  try { mlSeo(); } catch(e){}
   if (has('rooms')) rooms();
   if (has('extras') && !(SCRIPT && SCRIPT.dataset.extras === 'off')) extras();
   const CUR = (window.mlStudioCfg || {}).cursor || (SCRIPT && SCRIPT.dataset.cursor);

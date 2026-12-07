@@ -2327,7 +2327,7 @@ function extras(){
       {code: 'LH72453', kind: 'подвесная'},
       {code: 'LH53292', kind: 'на штанге'},
       {code: 'LH53294', kind: 'бра', wall: 1},
-      {code: 'KR-78-0704-2', kind: 'розетка', wall: 1, face: 180},
+      {code: 'KR-78-0704-2', kind: 'розетка', wall: 1},
     ];
     const bp = host.querySelector('.mp-bp'), stage = bp.querySelector('.mp-bp-stage'), poster = bp.querySelector('.mp-bp-poster');
     let mv = null, bpList = [], bpCur = -1, bpTimer = 0, touched = false;
@@ -2350,7 +2350,7 @@ function extras(){
       setTimeout(() => stage.classList.remove('swap'), 350);
     };
     // вращение — своё, камерой (auto-rotate model-viewer крутит саму модель и копит поворот, настенные тогда оказываются задом).
-    // Круглые — оборот 18°/с; настенные — покачивание ±25° перед лицевой стороной (face: где лицо по оси glb)
+    // Круглые — оборот 18°/с; настенные — покачивание ±25° перед лицевой стороной (face: где лицо по оси glb, если не спереди)
     let spinRaf = 0, grabbed = false; // grabbed — взяли модель мышкой: дальше крутит сам посетитель
     const bpMode = m => {
       cancelAnimationFrame(spinRaf);

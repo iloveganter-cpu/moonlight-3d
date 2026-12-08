@@ -3597,6 +3597,58 @@ function mlSeo(){
   } catch (e) {}
 }
 
+// Мини-игра «Космические малыши» — плавающая кнопка + окно с игрой (только бета/тестовый сайт)
+(function mlGame(){
+  if (window.__mlGame) return; window.__mlGame = 1;
+  const URL_ = 'https://iloveganter-cpu.github.io/moonlight-3d/game/?v=2';
+  const init = () => {
+    const css = document.createElement('style');
+    css.textContent = `
+.mlg-btn{position:fixed;left:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 6px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(135deg,#2c3350,#3a3460);color:#eef2fb;font:600 14px "Nunito Sans","Avenir Next",sans-serif;
+  box-shadow:0 0 0 1px rgba(188,208,230,.3),0 10px 28px rgba(20,22,40,.35);transition:transform .2s}
+.mlg-btn:hover{transform:translateY(-2px) scale(1.03)}
+.mlg-btn i{width:36px;height:36px;border-radius:50%;flex:none;position:relative;
+  background:radial-gradient(circle at 35% 30%,#fff 0,#ECEFF7 30%,#C3CADB 100%);animation:mlgBob 2.4s ease-in-out infinite}
+.mlg-btn i:before,.mlg-btn i:after{content:"";position:absolute;top:15px;width:4px;height:5px;border-radius:50%;background:#3a3350}
+.mlg-btn i:before{left:11px}.mlg-btn i:after{right:11px}
+.mlg-btn b{font-weight:600}
+@keyframes mlgBob{50%{transform:translateY(-3px) rotate(-6deg)}}
+.mlg-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(14,16,26,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center}
+.mlg-ov.on{display:flex}
+.mlg-box{position:relative;width:min(520px,100vw);height:min(860px,100vh);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.mlg-box iframe{width:100%;height:100%;border:0;display:block;background:#1c2030}
+.mlg-x{position:absolute;right:10px;top:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:36px}
+@media (max-width:600px){.mlg-btn{left:12px;bottom:12px;height:44px}.mlg-btn b{display:none}.mlg-btn{padding:0 4px}
+  .mlg-box{width:100vw;height:100%;border-radius:0}.mlg-x{top:auto;bottom:12px;right:12px}}
+@media (min-width:601px){.mlg-box iframe{padding-top:0}}
+`;
+    document.head.appendChild(css);
+    const btn = document.createElement('button');
+    btn.className = 'mlg-btn'; btn.type = 'button'; btn.title = 'Мини-игра';
+    btn.innerHTML = '<i></i><b>Поиграть</b>';
+    const ov = document.createElement('div');
+    ov.className = 'mlg-ov';
+    ov.innerHTML = '<div class="mlg-box"><button class="mlg-x" type="button" aria-label="Закрыть">×</button></div>';
+    document.body.appendChild(btn); document.body.appendChild(ov);
+    const box = ov.firstChild;
+    let fr = null;
+    const open = () => {
+      if (!fr){ fr = document.createElement('iframe'); fr.src = URL_; fr.title = 'Космические малыши'; fr.allow = 'autoplay'; box.appendChild(fr); }
+      ov.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+      setTimeout(() => fr.focus(), 100);
+      try { window.gtag && gtag('event', 'game_open'); } catch(e){}
+    };
+    const close = () => { ov.classList.remove('on'); document.documentElement.style.overflow = ''; };
+    btn.onclick = open;
+    box.querySelector('.mlg-x').onclick = close;
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on')) close(); });
+  };
+  document.body ? init() : document.addEventListener('DOMContentLoaded', init);
+})();
+
 const only = SCRIPT && SCRIPT.dataset.only, has = k => !only || only.split(',').includes(k);
 const go = () => {
   try { mlAnalytics(); } catch(e){}

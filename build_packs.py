@@ -108,6 +108,8 @@ def rows():
     prods, parts = catalog()
     out = []
     for uid, m in models.items():
+        if uid not in builds:            # e.g. Kranz (~/3d/kranz has its own pipeline)
+            continue
         code, build = builds[uid]
         brand = "EGLO" if "eglo" in build.lower() else m["title"].split()[0]
         p = next((p for p in prods if (p.get("sku") or "") == code or re.search(

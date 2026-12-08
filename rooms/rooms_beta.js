@@ -2717,7 +2717,9 @@ function extras(){
 
     // --- родная форма Тильды: переносим к себе, добавляем поля
     function takeForm(){
-      const form = D.querySelector('.t-rec form.t-form:not(.mp-done)');
+      // только контактная форма подвала (T718)! первой на странице может стоять форма корзины (T706, formname=Cart) —
+      // её брать нельзя: заявка ушла бы как заказ из корзины
+      const form = D.querySelector('.t718 form.t-form:not(.mp-done)');
       if (!form) return false;
       form.classList.add('mp-done');
       // форма живёт в подвале сайта (T718): переносим только её, адреса и телефоны в подвале остаются

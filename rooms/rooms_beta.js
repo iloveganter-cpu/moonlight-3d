@@ -3600,7 +3600,7 @@ function mlSeo(){
 // Мини-игра «Космические малыши» — плавающая кнопка + окно с игрой (только бета/тестовый сайт)
 (function mlGame(){
   if (window.__mlGame) return; window.__mlGame = 1;
-  const URL_ = 'https://iloveganter-cpu.github.io/moonlight-3d/game/?v=2';
+  const URL_ = 'https://iloveganter-cpu.github.io/moonlight-3d/game/?v=3&embed=1';
   const init = () => {
     const css = document.createElement('style');
     css.textContent = `
@@ -3621,7 +3621,7 @@ function mlSeo(){
 .mlg-x{position:absolute;right:10px;top:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;
   background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:36px}
 @media (max-width:600px){.mlg-btn{left:12px;bottom:12px;height:44px}.mlg-btn b{display:none}.mlg-btn{padding:0 4px}
-  .mlg-box{width:100vw;height:100%;border-radius:0}.mlg-x{top:auto;bottom:12px;right:12px}}
+  .mlg-box{width:100vw;height:100%;border-radius:0}}
 @media (min-width:601px){.mlg-box iframe{padding-top:0}}
 `;
     document.head.appendChild(css);

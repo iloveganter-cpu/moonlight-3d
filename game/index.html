@@ -38,6 +38,7 @@
   .card .big{font-size:40px;font-weight:800;color:#2F3438;margin:8px 0}
   .card button{margin-top:14px;background:linear-gradient(135deg,#f9a8d4,#a5b4fc);border:0;color:#fff;font-weight:700;font-size:16px;
     padding:12px 28px;border-radius:999px;cursor:pointer;box-shadow:0 8px 20px rgba(165,180,252,.5)}
+  body.embed .top{padding-right:42px}
   .hint{font-size:12px;color:#BCD0E6;opacity:.75;text-align:center}
 </style>
 </head>
@@ -70,6 +71,7 @@
 <script>
 (function(){
 'use strict';
+if(/embed/.test(location.search))document.body.classList.add('embed');
 // ---------- типы малышей ----------
 const T=[
  {n:'Искорка', r:13, c:'#FFC6DD', d:'#F49AC1'},

@@ -281,13 +281,14 @@ function face(c,x,y,s,mood,blink,dark){
 }
 
 // ---------- кадр ----------
-let last=performance.now(),acc=0,bgC=null;
-window.__mlg={get n(){return cats.length},get held(){return !!held},get score(){return score},put(l,x,y){const b=build(l,x,y||DROPY);Composite.add(engine.world,b);cats.push(b);}};
+let last=performance.now(),acc=0,bgC=null;const prof={phys:0,draw:0,gap:0};
+window.__mlg={get n(){return cats.length},get held(){return !!held},get score(){return score},prof,get low(){return lowGfx},put(l,x,y){const b=build(l,x,y||DROPY);Composite.add(engine.world,b);cats.push(b);}};
 function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;const t=now/1000;
   // слабое устройство: после 3 с медленных кадров рисуем в меньшем разрешении
   if(!lowGfx&&now>3000){allF++;if(raw>.034)slowF++;if(allF>=90){if(slowF>allF*.5){lowGfx=true;fit();}allF=slowF=0;}}
   drawSky(t);
+  const tp0=performance.now();
   if(!over){acc+=dt;let k=0;while(acc>=1/60&&k<3){Engine.update(engine,1000/60);doMerges();acc-=1/60;k++;}if(k===3)acc=0;}
   cool=Math.max(0,cool-dt);comboT=Math.max(0,comboT-dt);
   if(!held&&!over&&cool<=.15)spawn();
@@ -301,7 +302,9 @@ function frame(now){
   for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.vx*=.97;}parts=parts.filter(p=>p.t<p.life);
   for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1);
   shake=Math.max(0,shake-dt*25);
-  render(t);requestAnimationFrame(frame);
+  const tp1=performance.now();render(t);const tp2=performance.now();
+  prof.phys=Math.max(prof.phys,tp1-tp0);prof.draw=Math.max(prof.draw,tp2-tp1);prof.gap=Math.max(prof.gap,raw*1000);
+  requestAnimationFrame(frame);
 }
 function render(t){
   const c=ctx;c.setTransform(dpr*scale,0,0,dpr*scale,0,0);

@@ -140,7 +140,7 @@ cv.addEventListener('pointerdown',e=>{audio();down=true;aimX=toX(e);try{cv.setPo
 cv.addEventListener('pointermove',e=>{aimX=toX(e);});
 cv.addEventListener('pointerup',e=>{if(!down)return;down=false;aimX=toX(e);drop();});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')aimX-=18;else if(e.key==='ArrowRight')aimX+=18;else if(e.key===' '||e.key==='Enter'){audio();drop();e.preventDefault();}});
-function drop(){if(over||!held||cool>0)return;held.x=held.px=clampX(aimX,held.r);held.y=held.py=DROPY;held.drop=true;bodies.push(held);held=null;cool=.5;dropSnd();}
+function drop(){if(over||!held||cool>0)return;held.x=held.px=clampX(aimX,held.r);held.y=held.py=DROPY;held.drop=true;bodies.push(held);if(seen.indexOf(held.l)<0){seen.push(held.l);localStorage.setItem('ml_game_seen',JSON.stringify(seen));drawChain();}held=null;cool=.5;dropSnd();}
 function clampX(x,r){return Math.max(r+2,Math.min(W-r-2,x));}
 
 // ---------- физика ----------

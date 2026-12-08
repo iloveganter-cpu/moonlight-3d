@@ -2381,9 +2381,10 @@ function extras(){
       // «cover»: кадр 16:9 заполняет экран, люстра (центр кадра) — по центру экрана, по высоте чуть выше середины
       const rect = im => { const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; return [(W - w) / 2, (H - h) * .35, w, h]; };
       const off = D.createElement('canvas'), ox = off.getContext('2d');
-      const headH = () => { // закреплённая шапка сайта: сцена встаёт под ней, а не прячется
-        const hd = [...D.querySelectorAll('.t-menu-base_positionfixed,[class*="menu"]')].find(e => { const s = getComputedStyle(e); return s.position === 'fixed' && e.offsetHeight > 30 && e.offsetHeight < 200 && e.offsetWidth > innerWidth * .8 && e.getBoundingClientRect().top <= 1; });
-        return hd ? hd.offsetHeight : 0;
+      let hdEl = null, hdTries = 0;
+      const headH = () => { // закреплённая шапка сайта: сцена встаёт под ней, а не прячется (элемент ищем один раз)
+        if ((!hdEl || !hdEl.isConnected) && hdTries++ < 30) hdEl = [...D.querySelectorAll('.t-menu-base_positionfixed,[class*="menu"]')].find(e => { const s = getComputedStyle(e); return s.position === 'fixed' && e.offsetHeight > 30 && e.offsetHeight < 200 && e.offsetWidth > innerWidth * .8 && e.getBoundingClientRect().top <= 1; }) || null;
+        return hdEl && getComputedStyle(hdEl).display !== 'none' ? hdEl.offsetHeight : 0;
       };
       const size = () => { sec.style.setProperty('--mp-head', headH() + 'px'); dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; off.width = cv.width; off.height = cv.height; req(); };
       const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -2499,6 +2500,9 @@ function extras(){
       addEventListener('scroll', req, {passive: true});
       addEventListener('resize', size, {passive: true});
       size(); start();
+      // шапка Тильды появляется позже нашего кода и меняет высоту при прокрутке — перемеряем
+      setTimeout(size, 800); setTimeout(size, 2500); addEventListener('load', size);
+      let lastHd = -1; addEventListener('scroll', () => { const h = headH(); if (h !== lastHd){ lastHd = h; size(); } }, {passive: true});
     })();
 
     // --- герой: «лист проекта» — живая 3D-модель на чертёжной сетке, размерные линии из models.json

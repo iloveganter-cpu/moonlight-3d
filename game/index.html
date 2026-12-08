@@ -92,7 +92,7 @@ const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 const board=document.getElementById('board');
 let scale=1,dpr=1;
 function fit(){
-  dpr=Math.min(window.devicePixelRatio||1,2.5);
+  dpr=Math.min(window.devicePixelRatio||1,2);
   const bw=board.clientWidth,bh=board.clientHeight;
   scale=Math.min(bw/W,bh/H);
   cv.style.width=(W*scale)+'px';cv.style.height=(H*scale)+'px';
@@ -104,7 +104,8 @@ function fit(){
 const sky=document.getElementById('sky'),sctx=sky.getContext('2d');let stars=[];
 function fitSky(){sky.width=innerWidth;sky.height=innerHeight;stars=[];
   for(let i=0;i<Math.round(innerWidth*innerHeight/9000);i++)stars.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.3+.3,p:Math.random()*6.3,s:.5+Math.random()*1.5});}
-function drawSky(t){sctx.clearRect(0,0,sky.width,sky.height);
+let skyT=0;
+function drawSky(t){if(t-skyT<.12)return;skyT=t;sctx.clearRect(0,0,sky.width,sky.height);
   for(const s of stars){const a=.25+.35*(1+Math.sin(t*s.s+s.p))/2;sctx.fillStyle='rgba(220,230,255,'+a+')';sctx.beginPath();sctx.arc(s.x,s.y,s.r,0,7);sctx.fill();}}
 
 // ---------- звук ----------
@@ -133,7 +134,7 @@ function reset(){bodies=[];parts=[];floats=[];score=0;over=false;danger=0;combo=
 // ---------- ввод ----------
 function toX(e){const r=cv.getBoundingClientRect();return (e.clientX-r.left)/scale;}
 let down=false;
-cv.addEventListener('pointerdown',e=>{audio();down=true;aimX=toX(e);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointerdown',e=>{audio();down=true;aimX=toX(e);try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener('pointermove',e=>{aimX=toX(e);});
 cv.addEventListener('pointerup',e=>{if(!down)return;down=false;aimX=toX(e);drop();});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')aimX-=18;else if(e.key==='ArrowRight')aimX+=18;else if(e.key===' '||e.key==='Enter'){audio();drop();e.preventDefault();}});
@@ -228,7 +229,8 @@ function drawBaby(c,b,x,y,r,t,mood){
 }
 
 // ---------- кадр ----------
-let last=performance.now(),acc=0;
+let last=performance.now(),acc=0,bgC=null;
+window.__mlg={get n(){return bodies.length},get held(){return !!held},get score(){return score}};
 function frame(now){
   let dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   drawSky(t);
@@ -250,8 +252,10 @@ function frame(now){
 function render(t){
   const c=ctx;c.setTransform(dpr*scale,0,0,dpr*scale,0,0);
   // фон доски
-  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2a3150');bg.addColorStop(1,'#3a3460');c.fillStyle=bg;c.fillRect(0,0,W,H);
-  c.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<6;i++){c.beginPath();c.arc((i*97+30)%W,(i*173+60)%H,40+i*12,0,7);c.fill();}
+  if(!bgC){bgC=document.createElement('canvas');bgC.width=W*2;bgC.height=H*2;const b=bgC.getContext('2d');b.scale(2,2);
+    const bg=b.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2a3150');bg.addColorStop(1,'#3a3460');b.fillStyle=bg;b.fillRect(0,0,W,H);
+    b.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<6;i++){b.beginPath();b.arc((i*97+30)%W,(i*173+60)%H,40+i*12,0,7);b.fill();}}
+  c.drawImage(bgC,0,0,W,H);
   if(shake>0)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   // линия
   const dg=Math.min(1,danger/2.6);

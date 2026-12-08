@@ -3600,7 +3600,7 @@ function mlSeo(){
 // Мини-игра «Космические малыши» — плавающая кнопка + окно с игрой (только бета/тестовый сайт)
 (function mlGame(){
   if (window.__mlGame) return; window.__mlGame = 1;
-  const URL_ = 'https://iloveganter-cpu.github.io/moonlight-3d/game/?v=3&embed=1';
+  const URL_ = 'https://iloveganter-cpu.github.io/moonlight-3d/game/?v=5&embed=1';
   const init = () => {
     const css = document.createElement('style');
     css.textContent = `

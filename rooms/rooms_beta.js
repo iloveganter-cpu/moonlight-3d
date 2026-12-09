@@ -2599,7 +2599,12 @@ ${mlLink(x)}`);
       addEventListener('resize', size, {passive: true});
       size(); start();
       // шапка Тильды появляется позже нашего кода и меняет высоту при прокрутке — перемеряем
-      setTimeout(size, 800); setTimeout(size, 2500); addEventListener('load', size);
+      // блок шапки Тильды (T3113) держит в потоке 90 px, а сама шапка ниже (телефон 65) — между ними была тёмная полоса,
+      // и низ сцены уезжал под край экрана. Подтягиваем страницу вплотную к шапке (только при загрузке, не при прокрутке)
+      const align = () => { const h = headH(); if (!h) return; const m0 = parseFloat(host.style.marginTop) || 0;
+        const d = Math.round(sec.getBoundingClientRect().top + scrollY - h - m0); if (d > 0 && d < 160 && -d !== m0){ host.style.marginTop = -d + 'px'; if (scrollY > 0) scrollBy(0, -d - m0); } };
+      const init = () => { align(); size(); };
+      init(); setTimeout(init, 800); setTimeout(init, 2500); addEventListener('load', init);
       let lastHd = -1, hdRaf = 0; addEventListener('scroll', () => { if (!hdRaf) hdRaf = requestAnimationFrame(() => { hdRaf = 0; const h = headH(); if (h !== lastHd){ lastHd = h; size(); } }); }, {passive: true});
       if ('IntersectionObserver' in window) new IntersectionObserver(es => { sqIn = es[es.length - 1].isIntersecting; }).observe(sec); else sqIn = false;
     })();
@@ -2654,7 +2659,7 @@ ${mlLink(x)}`);
       };
       spinRaf = requestAnimationFrame(step);
     };
-    const bpRun = () => { clearInterval(bpTimer); if (!RM && !touched) bpTimer = setInterval(() => bpShow(bpCur + 1), 9000); };
+    const bpRun = () => { clearInterval(bpTimer); if (!RM && !touched) bpTimer = setInterval(() => { if (bpVis) bpShow(bpCur + 1); }, 9000); }; // вне экрана модели не листаем (не грузим лишнее)
     const bpInit = M => {
       const V = Object.values(M);
       bpList = HERO.map(h => { const m = V.find(x => x.code === h.code); return m && Object.assign({}, m, h); }).filter(m => m && m.glb && m.poster);
@@ -3708,6 +3713,7 @@ function mlSeo(){
 @media (max-width:600px){.mlg-btn{left:12px;bottom:12px;height:44px}.mlg-btn b{display:none}.mlg-btn{padding:0 4px}
   .mlg-box{width:100vw;height:100%;border-radius:0}}
 @media (min-width:601px){.mlg-box iframe{padding-top:0}}
+body:has(.ml-tod--float) .mlg-btn{bottom:64px} /* над плавающей кнопкой «Ночь · изменить», а не поверх неё */
 `;
     document.head.appendChild(css);
     const btn = document.createElement('button');

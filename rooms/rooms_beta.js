@@ -2452,7 +2452,7 @@ ${mlLink(x)}`);
       // порядок загрузки: 1-й кадр, потом каждый 8-й, 4-й, 2-й… — с первых секунд есть что листать
       const order = [1]; for (let s = 8; s >= 1; s >>= 1) for (let i = 1; i <= N; i += s) if (!order.includes(i)) order.push(i);
       // грузим только то, что видно: линии нужны до p≈.66 (кадры 1–64), рендер — с p≈.34 (кадры 33–96).
-      // Очередь по 6 штук, а не 128 разом: первые кадры приходят сразу, а не делят канал со всеми остальными
+      // очередь по 16 (до GitHub Pages ответ ~0,7 с, узкая очередь упирается в задержку), а не 128 разом: грубые кадры приходят первыми
       const LMAX = 64, BMIN = 33, Q = [];
       order.forEach(i => { if (i <= LMAX) Q.push([L, KL, i]); if (i >= BMIN) Q.push([B, KB, i]); });
       const TOT = Q.length;
@@ -2463,7 +2463,7 @@ ${mlLink(x)}`);
             if (got === TOT){ load.classList.add('done'); seqDone = true; D.dispatchEvent(new Event('mp:seqdone')); }
             if (i === 1 || got % 6 === 0) req(); next(); };
           im.src = DIR + k + '/' + pad(i) + '.webp' + V; arr[i] = im; };
-        for (let c = 0; c < 6; c++) next();
+        for (let c = 0; c < 16; c++) next();
       };
       const near = (arr, i) => { for (let d = 0; d < N; d++) for (const j of [i - d, i + d]) { const m = arr[j]; if (m && m.complete && m.naturalWidth) return m; } return null; };
       // «cover»: кадр 16:9 заполняет экран, люстра (центр кадра) — по центру экрана, по высоте чуть выше середины

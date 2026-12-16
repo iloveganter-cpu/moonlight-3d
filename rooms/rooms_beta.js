@@ -852,19 +852,19 @@ function extras(){
   // ---------- «Каталог» в шапке (вместо второй строки меню): слева после соцсетей; только ПК
   const addHcat = () => { const lw = D.querySelector('.t3113__firstlevel__leftwrapper');
     if (lw && !D.querySelector('.ml-hcat')){
-      const a = D.createElement('a'); a.className = 'ml-hcat'; a.href = '/#ml-catalog';
+      const a = D.createElement('a'); a.className = 'ml-hcat'; a.href = '/#ml-catalog'; a.title = 'Каталог';
       a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Каталог</span>';
       a.onclick = e => { const rc = rec('2861'); if (!rc) return; e.preventDefault();
         scrollTo({top: rc.getBoundingClientRect().top + scrollY - ((D.querySelector('.t3113__header') || {}).offsetHeight || 80), behavior: RM ? 'auto' : 'smooth'}); };
       lw.appendChild(a);
     }
     if (lw && !D.querySelector('.ml-h3d')){
-      const b = D.createElement('a'); b.className = 'ml-hcat ml-h3d'; b.href = '/3d';
+      const b = D.createElement('a'); b.className = 'ml-hcat ml-h3d'; b.href = '/3d'; b.title = '3D-модели';
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>3D-модели</span>';
       lw.appendChild(b);
     }
     if (lw && !D.querySelector('.ml-hpro')){   // страница для дизайнеров и архитекторов
-      const c = D.createElement('a'); c.className = 'ml-hcat ml-hpro'; c.href = '/designers';
+      const c = D.createElement('a'); c.className = 'ml-hcat ml-hpro'; c.href = '/designers'; c.title = 'Дизайнерам';
       c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5l15 15z"/><path d="M8 16v-3.5l3.5 3.5z"/><path d="M4 9h2M4 13h2"/></svg><span>Дизайнерам</span>';
       if (location.pathname.replace(/\/$/, '') === '/designers') c.setAttribute('aria-current', 'page');
       lw.appendChild(c);

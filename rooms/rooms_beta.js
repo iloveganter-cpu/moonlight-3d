@@ -2861,8 +2861,15 @@ ${mlLink(x)}`);
       };
       add('Studio', 'Студия или компания');
       add('Portfolio', 'Instagram или сайт с работами');
-      if (ta){ ta.placeholder = 'Комментарий: какие проекты ведёте'; ta.setAttribute('aria-label', ta.placeholder); }
-      else add('Comment', 'Комментарий: какие проекты ведёте', true);
+      add('Comment', 'Комментарий: какие проекты ведёте', true);
+      // Тильда передаёт менеджерам только поля, заданные в самом блоке (Name, Phone, Textarea): свои поля собираем в Textarea, она скрыта
+      if (ta){
+        (ta.closest('.t-input-group') || ta).style.display = 'none';
+        const val = n => { const e = form.querySelector('[name="' + n + '"]'); return e ? e.value.trim() : ''; };
+        const pack = () => { ta.value = ['ПАРТНЁРСТВО ДЛЯ ДИЗАЙНЕРОВ', ...[['Студия', 'Studio'], ['Портфолио', 'Portfolio'], ['Комментарий', 'Comment']].filter(p => val(p[1])).map(p => p[0] + ': ' + val(p[1]))].join('\n'); };
+        ['input', 'change', 'keydown', 'click', 'submit'].forEach(ev => form.addEventListener(ev, pack, true));
+        pack();
+      }
       const nm = form.querySelector('input[name="Name"]'); if (nm) nm.placeholder = 'Ваше имя';
       const tag = D.createElement('input'); tag.type = 'hidden'; tag.name = 'Заявка'; tag.value = 'Партнёрство для дизайнеров'; form.appendChild(tag);
       const btn = form.querySelector('.t-submit'); if (btn){ const t = btn.querySelector('.t-btnflex__text') || btn; t.textContent = 'Отправить заявку'; }

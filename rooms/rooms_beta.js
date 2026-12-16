@@ -1147,6 +1147,8 @@ function extras(){
     const mHost = mImg && mImg.closest('.tmenu-mobile');
     if (mHost) hMount(mHost, 'img.t-menu-base__imglogomobile', true);
     if ((!hLvl || !mHost) && n < 60) setTimeout(() => hLogo(n + 1), 250);
+    // Тильда создаёт телефонную шапку только когда окно стало узким (увеличили масштаб) — ищем её снова после resize
+    if (!n) addEventListener('resize', () => { clearTimeout(hLogo.t); hLogo.t = setTimeout(() => { hLogo(52); place(); }, 200); }, {passive:true});
   })(0);
   // ---------- общие карточка товара, корзина и окно товара (страницы категорий и каталог на главной)
   const ML_WA = '996500037733';

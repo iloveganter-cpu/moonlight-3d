@@ -2800,6 +2800,9 @@ ${mlLink(x)}`);
       // её брать нельзя: заявка ушла бы как заказ из корзины
       const form = D.querySelector('.t718 form.t-form:not(.mp-done)');
       if (!form) return false;
+      // маска телефона Тильды ищет поле внутри #rec подвала: забрать форму раньше = пустой код страны и «Обязательное поле» при отправке
+      const code = form.querySelector('.t-input-phonemask__select-code');
+      if (form.querySelector('.js-phonemask-input') || (code && !code.textContent.trim())) return false;
       form.classList.add('mp-done');
       // форма живёт в подвале сайта (T718): переносим только её, адреса и телефоны в подвале остаются
       const r = form.closest('.t-rec'); if (r) r.classList.add('mp-src-rec');
@@ -2823,7 +2826,7 @@ ${mlLink(x)}`);
       form.querySelectorAll('[style]').forEach(e => { if (e.matches('input,textarea,.t-submit,.t-input')) e.removeAttribute('style'); });
       return true;
     }
-    if (!takeForm()){ let n = 0; const t = setInterval(() => { if (takeForm() || ++n > 40) clearInterval(t); if (n > 40) host.querySelector('#mpForm').innerHTML = '<div class="mp-noform">Форма не загрузилась. Напишите нам в WhatsApp, кнопка слева.</div>'; }, 250); }
+    if (!takeForm()){ let n = 0; const t = setInterval(() => { if (takeForm() || ++n > 480) return clearInterval(t); if (n === 40) host.querySelector('#mpForm').innerHTML = '<div class="mp-noform">Форма не загрузилась. Напишите нам в WhatsApp, кнопка слева.</div>'; }, 250); }
 
     // появление при прокрутке
     const items = host.querySelectorAll('.mp-a');

@@ -92,6 +92,17 @@
     '.mlp .apt th{font-weight:400;color:var(--mute);font-size:12px}.mlp .apt tr[data-ri]{cursor:pointer}.mlp .apt tr[data-ri]:hover{background:var(--soft)}.mlp .apt tfoot td{font-weight:600;border-bottom:0}' +
     '.mlp .fxrow{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}.mlp .fxrow .sw2{width:16px;height:16px;border-radius:3px;flex:none}.mlp .fxrow select{width:auto;height:30px}.mlp .tarea{display:block;margin-top:4px;color:#2e7d32}.mlp .tarea.bad{color:#c62828}.mlp .fxrow .fxname{color:#666;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.mlp .fxspecs{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff4e0;font-size:13px}.mlp .fxspec{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;color:#a14a00}.mlp .fxspec.ok{color:#1b7f3a}' +
+    '.mlp .pr-pick{width:100%;margin-bottom:10px}.mlp .pr-card{background:var(--soft);border-radius:6px;padding:8px;margin-bottom:10px}.mlp .pr-line{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:13px}' +
+    '.mlp .pr-line img,.mlp .pr-line i{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:4px;flex:none}.mlp .pr-line b{display:block;font-weight:600;line-height:1.25}.mlp .pr-line span{color:var(--mute);font-size:12px}.mlp .pr-act{display:flex;gap:6px;flex-wrap:wrap}' +
+    '.mlp .buy{margin-top:16px}.mlp .buy .acts{align-items:center;margin-top:12px}.mlp .buy td:nth-child(n+2){white-space:nowrap}' +
+    '.mlp .pk{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}.mlp .pk-box{background:#fff;color:#000;border-radius:10px;width:100%;max-width:920px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}' +
+    '.mlp .pk-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:18px}.mlp .pk-h .x{font-size:28px;width:40px;height:40px}' +
+    '.mlp .pk-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 16px 12px;border-bottom:1px solid var(--line)}.mlp .pk-f button{height:34px;padding:0 12px;border:1px solid #ccc;border-radius:17px;background:#fff;color:#000;font:inherit;font-size:13px;cursor:pointer}.mlp .pk-f button.on{background:#000;color:#fff;border-color:#000}' +
+    '.mlp .pk-f i{width:8px}.mlp .pk-f input[type=search]{flex:1;min-width:170px;height:34px}.mlp .pk-f label{flex-basis:100%;display:flex;gap:6px;align-items:center;margin:4px 0 0;font-size:13px;color:#000}.mlp .pk-f label input{width:auto;height:auto}.mlp .pk-sel{font-size:13px;color:var(--mute)}' +
+    '.mlp .pk-l{overflow:auto;padding:12px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;-webkit-overflow-scrolling:touch}.mlp .pk-l .hint{grid-column:1/-1}' +
+    '.mlp .pk-i{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;padding:10px;font:inherit;font-size:13px;cursor:pointer}.mlp .pk-i:hover,.mlp .pk-i:focus-visible{border-color:#000}' +
+    '.mlp .pk-i img,.mlp .pk-i>i{width:100%;aspect-ratio:1.25;object-fit:contain}.mlp .pk-n{line-height:1.3;flex:1}.mlp .pk-s{color:var(--mute);font-size:12px}.mlp .pk-e{font-size:12px;color:#a14a00}.mlp .pk-e.ok{color:#1b7f3a}.mlp .pk-i b{font-size:15px}' +
+    '@media (max-width:560px){.mlp .pk{padding:0}.mlp .pk-box{height:100%;border-radius:0}.mlp .pk-l{grid-template-columns:1fr 1fr;padding:10px}}' +
     '.mlp .tlen{display:inline-flex;align-items:center;gap:6px}.mlp .tools .tlen input{width:110px;height:32px}' +
     '@media (max-width:900px){.mlp .wrap{grid-template-columns:minmax(0,1fr)}.mlp .main{order:-1}.mlp .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
     '@media (max-width:480px){.mlp h2{font-size:23px}.mlp .row.m1{grid-template-columns:minmax(0,1fr)}.mlp .seg button{font-size:11px}.mlp .sum b{font-size:20px}}';
@@ -150,7 +161,7 @@
         '<div class="hint" id="mlp-hint2d">Светильники и углы комнаты можно перетаскивать. Чтобы добавить угол — потяните за «+» на стене; убрать — двойной щелчок или двойное касание угла.</div>' +
         '<div class="hint" id="mlp-hint3d" hidden>Вращайте мышью или пальцем, колесо или два пальца — приближение. Ближние стены и потолок скрываются, чтобы было видно комнату. Яркость поверхностей — из расчёта; двигать светильники — на вкладке «План».</div>' +
       '</div>' +
-      '<div class="sum" id="mlp-sum"></div><div class="verdict" id="mlp-verdict"></div><div class="rec" id="mlp-rec" hidden></div>' +
+      '<div class="sum" id="mlp-sum"></div><div class="verdict" id="mlp-verdict"></div><div class="rec" id="mlp-rec" hidden></div><div class="card buy" id="mlp-buy" hidden></div>' +
       '<div class="acts"><button type="button" class="btn" id="mlp-pdf">Скачать расчёт в PDF</button><a class="btn wa" id="mlp-wa" target="_blank" rel="noopener">Обсудить с консультантом в WhatsApp</a></div>' +
       '<p class="note">Ориентировочный расчёт по типовым кривым света с учётом отражения от стен и потолка, статистика без полосы 0,5 м у стен. Не заменяет проект в DIALux — для него обратитесь к нам.</p>' +
     '</div></div>';
@@ -214,7 +225,7 @@
   }
   function effOf(g) { return LAMPS[g.eff || 0][1]; }
   function lumFlux(g) { return g.lamps * (g.mode === 'w' ? g.watts * effOf(g) : g.lm); }
-  function lumWatts(g) { return g.lamps * (g.mode === 'w' ? g.watts : g.lm / effOf(g)); }
+  function lumWatts(g) { return g.lamps * (g.prod && g.pw ? g.pw : g.mode === 'w' ? g.watts : g.lm / effOf(g)); } // pw — мощность товара из каталога
   // бра не может висеть выше потолка
   function lumZ(g) { return M.TYPES[g.type].mount === 'wall' ? Math.min(g.mountH, st.H - 0.05) : st.H - g.drop; }
   function colorOf(g) { return COLORS[(st.groups.indexOf(g)) % COLORS.length]; }
@@ -364,11 +375,14 @@
         '<select data-f="type">' + Object.keys(M.TYPES).map(function (k) { return '<option value="' + k + '"' + (k === g.type ? ' selected' : '') + '>' + M.TYPES[k].name + '</option>'; }).join('') + '</select>' +
         '<label class="sw" title="Включить / выключить группу — чтобы увидеть вклад каждой"><input type="checkbox" data-f="on"' + (g.on !== false ? ' checked' : '') + '><span></span></label>' +
         '<button type="button" class="x" data-del title="Убрать">×</button></div>' +
+        (g.type === 'spot' ? prodHTML(g) : '') +
+        (g.prod ? '<div class="row"><div><label>Сколько шт.</label><input data-f="count" type="number" min="0" max="60" step="1" value="' + g.count + '"></div>' +
+          (g.lamp ? '<div><label>Ламп в одном</label><input data-f="lamps" type="number" min="1" max="4" step="1" value="' + g.lamps + '"></div>' : '<div></div>') + '</div>' :
         '<div class="row three"><div><label>Сколько шт.</label><input data-f="count" type="number" min="0" max="60" step="1" value="' + g.count + '"></div>' +
         '<div><label>Ламп в одном</label><input data-f="lamps" type="number" min="1" step="1" value="' + g.lamps + '"></div>' +
         '<div><label>Единицы</label><select data-f="mode"><option value="w"' + (g.mode === 'w' ? ' selected' : '') + '>Вт</option><option value="lm"' + (g.mode === 'lm' ? ' selected' : '') + '>лм</option></select></div></div>' +
         '<div class="row"><div><label>' + (g.mode === 'w' ? 'Вт на лампу' : 'лм на лампу') + '</label><input data-f="' + (g.mode === 'w' ? 'watts' : 'lm') + '" type="number" min="0" step="' + (g.mode === 'w' ? 0.5 : 10) + '" value="' + (g.mode === 'w' ? g.watts : g.lm) + '"></div>' +
-        '<div><label>Источник света</label><select data-f="eff">' + LAMPS.map(function (l, k) { return '<option value="' + k + '"' + (k === (g.eff || 0) ? ' selected' : '') + '>' + l[0] + '</option>'; }).join('') + '</select></div></div>' +
+        '<div><label>Источник света</label><select data-f="eff">' + LAMPS.map(function (l, k) { return '<option value="' + k + '"' + (k === (g.eff || 0) ? ' selected' : '') + '>' + l[0] + '</option>'; }).join('') + '</select></div></div>') +
         '<div class="row">' + (wall ? '<div><label>Высота, м</label><input data-f="mountH" type="number" min="0.5" step="0.05" value="' + g.mountH + '"></div>'
               : '<div><label>Свес, м</label><input data-f="drop" type="number" min="0" step="0.05" value="' + g.drop + '"></div>') +
         (g.type === 'spot' ? '<div><label>Угол луча, °</label><input data-f="beam" type="number" min="8" max="150" step="1" value="' + g.beam + '"></div>' : '<div></div>') + '</div>' +
@@ -383,6 +397,112 @@
       var el = root.querySelector('.grp[data-g="' + g.id + '"] [data-info]');
       if (el) el.textContent = 'Один светильник: ' + fmt(lumFlux(g)) + ' лм, ' + fmt(lumWatts(g), 1) + ' Вт';
     });
+  }
+
+  // ---------- Товары из каталога сайта ----------
+  // Группа спотов может быть конкретным товаром: g.prod — корпус или LED-светильник, g.lamp — лампа к нему (если
+  // нужна). Поток, мощность и угол берутся из них; что именно взять, решает посетитель
+  function dropProd(g) { delete g.prod; delete g.lamp; delete g.pw; }
+  function som(v) { return fmt(v) + ' сом'; }
+  function thumb(x) { return x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy">' : '<i></i>'; }
+  function prodHTML(g) {
+    if (!g.prod) return '<button type="button" class="btn small ghost pr-pick" data-pick>Выбрать из каталога Moonlight</button>';
+    var line = function (x, k) { return '<div class="pr-line">' + thumb(x) + '<div><b>' + esc(x.n) + '</b><span>' + k + '</span></div></div>'; };
+    return '<div class="pr-card">' + line(g.prod, som(g.prod.p) + (g.lamp ? '' : g.prod.lm ? ' · ' + fmt(g.prod.lm) + ' лм' : ' · поток примерный, посчитан по мощности')) +
+      (g.lamp ? line(g.lamp, som(g.lamp.p) + ' · ' + fmt(g.lamp.lm) + ' лм · ' + fmt(g.lamp.w, 1) + ' Вт') : '') +
+      '<div class="pr-act"><button type="button" class="btn small ghost" data-pick>Заменить</button><button type="button" class="btn small ghost" data-unpick>Убрать товар</button></div></div>';
+  }
+  function setProd(g, x, lamp) {
+    var one = function (q) { return { id: q.id, n: q.n, p: q.p, i: q.i, s: q.s, lm: q.lm }; };
+    dropProd(g); g.prod = one(x); g.lamps = x.lamps;
+    if (lamp) { g.lamp = one(lamp); g.lamp.w = lamp.w; g.mode = 'lm'; g.lm = lamp.lm; g.pw = lamp.w; g.eff = 0; g.beam = lamp.beam; }
+    else {
+      g.eff = 1; g.pw = x.w || 0; if (x.beam) g.beam = x.beam;
+      if (x.lm) { g.mode = 'lm'; g.lm = x.lm; } else { g.mode = 'w'; g.watts = x.w; }
+    }
+  }
+  var pk = null; // открытое окно выбора: { g, D, x — выбранный корпус, kind, col, q, every }
+  function openPick(g) {
+    closePick();
+    pk = { g: g, kind: '', col: '', q: '', every: false };
+    var o = document.createElement('div'); o.className = 'pk'; o.innerHTML = '<div class="pk-box" role="dialog" aria-modal="true" aria-label="Выбор из каталога"><div class="pk-h"><b></b><button type="button" class="x" data-pkx aria-label="Закрыть">×</button></div><div class="pk-f"></div><div class="pk-l"><div class="hint">Загружаем каталог…</div></div></div>';
+    root.appendChild(o); pk.el = o; document.body.style.overflow = 'hidden'; pickHead();
+    var me = pk;
+    (window.MLPShop ? Promise.resolve() : loadScript(BASE + 'shopcat.js' + VER)).then(function () { return window.MLPShop.load(); })
+      .then(function (D) { if (pk !== me) return; pk.D = D; pickFilters(); pickList(); },
+        function () { if (pk === me) o.querySelector('.pk-l').innerHTML = '<div class="hint">Каталог не загрузился. Проверьте интернет и откройте окно ещё раз.</div>'; });
+  }
+  function closePick() { if (!pk) return; pk.el.remove(); document.body.style.overflow = ''; pk = null; }
+  function pickHead() { pk.el.querySelector('.pk-h b').textContent = pk.x ? 'Лампа ' + pk.x.sock + (pk.x.lamps > 1 ? ', ' + pk.x.lamps + ' шт. в корпус' : '') : 'Софиты и споты'; }
+  function pickFilters() {
+    var chip = function (k, v, t) { return '<button type="button" data-pf="' + k + ':' + v + '"' + (pk[k] === v ? ' class="on"' : '') + '>' + t + '</button>'; }, h;
+    if (pk.x) h = '<button type="button" data-pkback>← К корпусам</button><span class="pk-sel">' + esc(pk.x.n) + '</span>';
+    else h = chip('kind', '', 'Все') + chip('kind', 'in', 'Встраиваемые') + chip('kind', 'on', 'Накладные') + '<i></i>' + chip('col', 'w', 'Белые') + chip('col', 'b', 'Чёрные') +
+      '<input type="search" data-pq placeholder="Название или артикул" value="' + esc(pk.q) + '">';
+    if (rooms.length > 1) h += '<label><input type="checkbox" data-pevery' + (pk.every ? ' checked' : '') + '> Поставить во все комнаты вместо всех спотов</label>';
+    pk.el.querySelector('.pk-f').innerHTML = h;
+  }
+  function pickList() {
+    var box = pk.el.querySelector('.pk-l'), h;
+    if (!pk.x) {
+      var q = pk.q.trim().toLowerCase(), L = pk.D.fix.filter(function (x) { return (!pk.kind || x.kind === pk.kind) && (!pk.col || x.col === pk.col) && (!q || (x.n + ' ' + x.s).toLowerCase().indexOf(q) >= 0); });
+      h = L.map(function (x) {
+        return '<button type="button" class="pk-i" data-pid="' + x.id + '">' + thumb(x) + '<span class="pk-n">' + esc(x.n) + '</span><span class="pk-s">' +
+          (x.sock ? 'лампа ' + x.sock + (x.lamps > 1 ? ' × ' + x.lamps : '') + ' отдельно' : 'LED ' + fmt(x.w, 1) + ' Вт') + '</span><b>' + som(x.p) + '</b></button>';
+      }).join('') || '<div class="hint">Ничего не нашлось — измените фильтр.</div>';
+    } else {
+      // для каждой лампы — что получится в этой комнате при нынешнем количестве
+      h = pk.D.lamps.filter(function (l) { return l.sock === pk.x.sock; }).map(function (l) {
+        var lx = pickLux(pk.x, l), ok = lx >= st.E * 0.9;
+        return '<button type="button" class="pk-i" data-plid="' + l.id + '">' + thumb(l) + '<span class="pk-n">' + esc(l.n) + '</span><span class="pk-s">' + fmt(l.lm) + ' лм · ' + fmt(l.w, 1) + ' Вт' + (l.k ? ' · ' + esc(l.k) : '') + '</span>' +
+          '<span class="pk-e' + (ok ? ' ok' : '') + '">в комнате ' + fmt(lx) + ' лк, норма ' + fmt(st.E) + '</span><b>' + som(l.p) + '</b></button>';
+      }).join('') || '<div class="hint">Ламп с этим цоколем сейчас нет в каталоге.</div>';
+    }
+    box.innerHTML = h; box.scrollTop = 0;
+  }
+  function pickLux(x, lamp) {
+    var g = pk.g, t = {}; for (var k in g) t[k] = g[k]; setProd(t, x, lamp);
+    var L = lumsAll().filter(function (l) { return l.g !== g; }).concat(g.pos.map(function (p) { return { x: p[0], y: p[1], z: lumZ(t), flux: lumFlux(t), type: t.type, beam: t.beam, g: t }; }));
+    return M.compute({ poly: makePoly(), H: st.H, wp: st.wp, refl: REFL[st.refl][1], kz: KZ[st.kz][1] }, L, { fast: true }).avg;
+  }
+  function pickDone(lamp) {
+    var x = pk.x, g = pk.g, every = pk.every; closePick();
+    (every ? [].concat.apply([], rooms.map(function (r) { return r.groups.filter(function (q) { return q.type === 'spot'; }); })) : [g]).forEach(function (q) { setProd(q, x, lamp); });
+    renderGroups(); update(); renderTabs();
+  }
+  function pickClick(t) {
+    if (t === pk.el || t.closest('[data-pkx]')) { closePick(); return; }
+    var f = t.closest('[data-pf]'); if (f) { var v = f.dataset.pf.split(':'); pk[v[0]] = v[0] === 'col' && pk.col === v[1] ? '' : v[1]; pickFilters(); pickList(); return; }
+    if (t.closest('[data-pkback]')) { pk.x = null; pickHead(); pickFilters(); pickList(); return; }
+    var a = t.closest('[data-pid]'), b = t.closest('[data-plid]');
+    if (a) { pk.x = pk.D.fix.filter(function (x) { return x.id === a.dataset.pid; })[0]; if (!pk.x.sock) { pickDone(null); return; } pickHead(); pickFilters(); pickList(); }
+    else if (b) pickDone(pk.D.lamps.filter(function (x) { return x.id === b.dataset.plid; })[0]);
+  }
+  // Список покупок по всей квартире: корпуса и лампы, одинаковые складываются
+  function buyList() {
+    var by = {}, out = [];
+    var add = function (x, n) { if (!n) return; if (!by[x.id]) out.push(by[x.id] = { x: x, n: 0 }); by[x.id].n += n; };
+    rooms.forEach(function (r) { r.groups.forEach(function (g) { if (!g.prod) return; add(g.prod, g.pos.length); if (g.lamp) add(g.lamp, g.pos.length * g.lamps); }); });
+    return out;
+  }
+  function buySum(L) { return L.reduce(function (s, q) { return s + q.n * q.x.p; }, 0); }
+  // сколько этого товара уже в корзине сайта: добавляем только недостающее, повторное нажатие не удваивает заказ
+  function inCart(x) { return ((window.tcart && window.tcart.products) || []).reduce(function (s, p) { return s + (p && !p.deleted && String(p.uid) === x.id ? +p.quantity || 0 : 0); }, 0); }
+  function buyLack(L) { return L.filter(function (q) { return inCart(q.x) < q.n; }); }
+  function renderBuy() {
+    var box = $('mlp-buy'), L = buyList(); box.hidden = !L.length; if (!L.length) return;
+    var cart = typeof window.tcart__addProduct === 'function', done = cart && !buyLack(L).length, over = cart && L.some(function (q) { return inCart(q.x) > q.n; });
+    box.innerHTML = '<h3>Из каталога' + (rooms.length > 1 ? ' — вся квартира' : '') + '</h3><table class="apt"><tbody>' + L.map(function (q) {
+      return '<tr><td>' + esc(q.x.n) + '</td><td>' + q.n + ' шт.</td><td>' + som(q.n * q.x.p) + '</td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td>Итого</td><td></td><td>' + som(buySum(L)) + '</td></tr></tfoot></table>' +
+      '<div class="acts">' + (cart ? (done ? '<button type="button" class="btn" data-cartopen>Открыть корзину</button><span class="hint">' + (over ? 'В корзине больше, чем в расчёте, — проверьте количество' : 'Всё из списка в корзине') + '</span>' : '<button type="button" class="btn" data-cartadd>Добавить всё в корзину</button>')
+        : '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Здравствуйте! Список из планировщика освещения:\n' + buyText(L)) + '">Отправить список в WhatsApp</a>') + '</div>' +
+      '<div class="hint">Наличие подтвердит консультант.</div>';
+  }
+  function buyText(L) { return L.map(function (q) { return '• ' + q.x.n + ' — ' + q.n + ' шт.'; }).join('\n') + '\nИтого ' + som(buySum(L)); }
+  function addCart() {
+    buyLack(buyList()).forEach(function (q) { window.tcart__addProduct({ name: q.x.n, price: q.x.p, img: q.x.i, sku: q.x.s, quantity: q.n - inCart(q.x), uid: q.x.id }); });
+    renderBuy();
   }
 
   // ---------- Расчёт и сводка ----------
@@ -444,7 +564,7 @@
     var vd = verdictOf(res), v = $('mlp-verdict');
     v.className = 'verdict ' + vd.cls; v.textContent = vd.txt;
     $('mlp-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waText());
-    legend(); draw();
+    legend(); draw(); if (!fast) renderBuy();
     if (view3d && !fast) refresh3d();
     if (!fast) { renderTabs(); clearTimeout(recT); recT = setTimeout(recommend, 350); clearTimeout(hT); hT = setTimeout(histRec, 300); }
   }
@@ -627,7 +747,7 @@
     v.textContent = bad.length ? 'Обратите внимание — ' + bad.join('; ') + '. Нажмите на комнату, чтобы поправить.' : 'Во всех комнатах норма выполнена.';
     $('mlp-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waText());
     $('mlp-rec').hidden = true; $('mlp-symrec').hidden = true;
-    renderTabs(); legend(); drawAll();
+    renderTabs(); legend(); drawAll(); renderBuy();
     clearTimeout(hT); hT = setTimeout(histRec, 300);
   }
 
@@ -1642,7 +1762,7 @@
           if (!types[k]) return;
           var prev = old.filter(function (o) { return o.type === k; })[0];
           addGroup(k); var g = st.groups[st.groups.length - 1], poly = makePoly();
-          if (prev) ['mode', 'watts', 'lm', 'lamps', 'eff', 'drop', 'beam', 'mountH'].forEach(function (fl) { g[fl] = prev[fl]; });
+          if (prev) ['mode', 'watts', 'lm', 'lamps', 'eff', 'drop', 'beam', 'mountH', 'prod', 'lamp', 'pw'].forEach(function (fl) { if (prev[fl] !== undefined) g[fl] = prev[fl]; });
           g.pos = types[k].map(function (p) { var q = [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]; return k === 'wall' ? M.snapToWall(poly, q[0], q[1], 0.08) : q; });
           g.count = g.pos.length; g.fixed = true; g.alt = null; n += g.count;
           g.note = 'Расставлено по дизайн-проекту. Измените количество или нажмите «Расставить автоматически» — расставим заново.';
@@ -1668,7 +1788,17 @@
   $('mlp-tlen').addEventListener('keydown', function (e) { if (e.key === 'Enter') finishTrace(); });
 
   // ---------- Ввод ----------
+  document.addEventListener('keydown', function (e) { if (pk && e.key === 'Escape') closePick(); });
   root.addEventListener('click', function (e) {
+    if (pk && pk.el.contains(e.target)) { pickClick(e.target); return; }
+    var pb = e.target.closest('[data-pick],[data-unpick]');
+    if (pb) {
+      var pg = st.groups.filter(function (x) { return x.id === +pb.closest('.grp').dataset.g; })[0]; if (!pg) return;
+      if (pb.hasAttribute('data-pick')) openPick(pg); else { dropProd(pg); renderGroups(); update(); }
+      return;
+    }
+    if (e.target.closest('[data-cartadd]')) { addCart(); return; }
+    if (e.target.closest('[data-cartopen]')) { if (buyLack(buyList()).length) renderBuy(); else if (window.tcart__openCart) window.tcart__openCart(); return; } // корзину успели почистить — снова «Добавить»
     var b = e.target.closest('[data-shape]'); if (b) { setShape(b.dataset.shape); return; }
     var vb = e.target.closest('[data-view]'); if (vb) { setView(vb.dataset.view); return; }
     var mb = e.target.closest('[data-m3]');
@@ -1710,6 +1840,7 @@
   });
   function onInput(e) {
     var t = e.target, k = t.dataset.k, f = t.dataset.f;
+    if (pk && pk.el.contains(t)) { if (t.hasAttribute('data-pq')) { pk.q = t.value; if (pk.D) pickList(); } else if (t.hasAttribute('data-pevery')) pk.every = t.checked; return; }
     if (t.dataset.fx != null) { if (tr && tr.fx) { var fg = tr.fx.groups[+t.dataset.fx]; if (t.value === 'off') fg.on = false; else { fg.on = true; fg.type = t.value; } traceUI(); drawTrace(); } return; }
     if (t.id === 'mlp-iso') { st.iso = t.checked; draw(); return; }
     if (t.id === 'mlp-bgshow') { if (st.bg) st.bg.show = t.checked; draw(); return; }
@@ -1724,7 +1855,7 @@
     }
     if (f) {
       var g = st.groups.filter(function (x) { return x.id === +t.closest('.grp').dataset.g; })[0]; if (!g) return;
-      if (f === 'type') { g.type = t.value; g.fixed = false; var d = DEF[g.type]; ['watts', 'lm', 'lamps', 'drop', 'beam'].forEach(function (p) { g[p] = d[p]; }); g.eff = DEF_LAMP[g.type]; relayout(g); renderGroups(); update(); return; }
+      if (f === 'type') { g.type = t.value; g.fixed = false; dropProd(g); var d = DEF[g.type]; ['watts', 'lm', 'lamps', 'drop', 'beam'].forEach(function (p) { g[p] = d[p]; }); g.eff = DEF_LAMP[g.type]; relayout(g); renderGroups(); update(); return; }
       if (f === 'on') { g.on = t.checked; update(); return; }
       if (f === 'mode') { g.mode = t.value; renderGroups(); update(); return; }
       if (f === 'count') {
@@ -1735,6 +1866,7 @@
         update(); return;
       }
       g[f] = num(t.value);
+      if (f === 'lamps' && g.prod) g.lamps = Math.max(1, Math.round(g.lamps) || 1);
       updateGroupInfo(); update();
     }
   }
@@ -1744,6 +1876,7 @@
   // ---------- WhatsApp и PDF ----------
   function groupsText() {
     return st.groups.filter(function (g) { return g.pos.length; }).map(function (g) {
+      if (g.prod) return g.pos.length + ' × ' + g.prod.n + (g.lamp ? ' + ' + (g.lamps > 1 ? g.lamps + ' × ' : '') + g.lamp.n : '');
       return g.pos.length + ' × ' + M.TYPES[g.type].name.toLowerCase() + ' (' + (g.lamps > 1 ? g.lamps + ' ламп по ' : '') + (g.mode === 'w' ? fmt(g.watts, 1) + ' Вт' : fmt(g.lm) + ' лм') + ')';
     });
   }
@@ -1755,13 +1888,13 @@
       return 'Здравствуйте! Расчёт квартиры из планировщика освещения на сайте:\n' + rooms.map(function (r) {
         var x = roomRes(r);
         return withRoom(r, function () { res = x; return '• ' + roomName(r) + ', ' + fmt(x.area, 1) + ' м²: ' + (groupsText().join('; ') || 'без светильников') + ' — ' + fmt(x.avg) + ' лк при норме ' + fmt(st.E); });
-      }).join('\n') + '\nПомогите подобрать светильники.';
+      }).join('\n') + '\nПодскажите, пожалуйста, по наличию и ценам.';
     }
     return 'Здравствуйте! Расчёт из планировщика освещения на сайте:\n' +
       '• Комната: ' + roomText() + '\n' +
       '• Светильники: ' + (groupsText().join('; ') || 'нет') + '\n' +
       '• Средняя освещённость ' + fmt(res.avg) + ' лк при норме ' + fmt(st.E) + ' лк, минимум ' + fmt(res.min) + ' лк\n' +
-      'Помогите подобрать светильники.';
+      'Подскажите, пожалуйста, по наличию и ценам.';
   }
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   $('mlp-pdf').addEventListener('click', function () {
@@ -1802,6 +1935,10 @@
           tbl([['Помещение', roomText()], ['Рабочая поверхность', fmt(st.wp, 2) + ' м'], ['Отделка', REFL[st.refl][0]], ['Условия', KZ[st.kz][0]], ['Электричество', fmt(res.kwh) + ' кВт·ч/год ≈ ' + fmt(res.cost) + ' сом (' + fmt(st.hours, 1) + ' ч/день)']].concat(
             st.groups.map(function (g) { return ['Группа ' + letterOf(g) + (g.on === false ? ' (выключена)' : ''), g.pos.length + ' шт. · ' + M.TYPES[g.type].name + ' · ' + fmt(lumFlux(g)) + ' лм / ' + fmt(lumWatts(g), 1) + ' Вт']; }))) + foot);
       });
+      var BL = buyList();
+      if (BL.length) pages.push(head + '<div style="font-size:19px;font-weight:600;margin:18px 0 10px">Светильники и лампы из каталога</div>' +
+        tbl(BL.map(function (q) { return [q.x.n, q.n + ' шт. × ' + som(q.x.p), som(q.n * q.x.p)]; }).concat([['Итого', '', som(buySum(BL))]])) +
+        '<div style="color:#777;font-size:11px">Цены каталога на ' + d + '. Наличие подтвердит консультант.</div>');
       st = cur; all = wasAll; res = roomRes(st); legend(); draw();
       if (was3d) cv.hidden = true;
       var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), chain = Promise.resolve();

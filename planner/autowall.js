@@ -541,12 +541,37 @@
       var o = {}; for (var key in opt) o[key] = opt[key]; o.alpha = al[i];
       var r2 = detect1(img, click, o); if (r2.pts && cnt(r2.pts) === 1) { r2.info.split = al[i]; return r2; }
     }
+    // строже не помогло (холл с широкими проёмами забрал спальни): соседние комнаты ищем от их подписей; те, что
+    // нашлись сами по себе, закрашиваем как стену и обводим свою ещё раз
+    var S = polyArea(r.pts), block = [];
+    A.forEach(function (a) {
+      if (block.length >= 4 || !inPoly([a.x, a.y], r.pts) || block.some(function (Q) { return inPoly([a.x, a.y], Q); })) return;
+      // от подписи чуть в сторону — на самой подписи рамка и буквы
+      var n = detect1(img, [a.x, a.y + 2 * a.h], opt);
+      if (n.pts && !inPoly(click, n.pts) && cnt(n.pts) === 1 && inPoly([a.x, a.y], n.pts) && polyArea(n.pts) < 0.8 * S) block.push(n.pts);
+    });
+    if (!block.length) return r;
+    var o3 = {}; for (var k3 in opt) o3[k3] = opt[k3]; o3.block = block;
+    var r3 = detect1(img, click, o3);
+    if (r3.pts && cnt(r3.pts) >= 1 && cnt(r3.pts) < cnt(r.pts) && polyArea(r3.pts) < S) { r3.info.split = 'block' + block.length; return r3; }
     return r;
+  }
+  function polyArea(P) { var s = 0; P.forEach(function (a, i) { var b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; }); return Math.abs(s) / 2; }
+  function fillBlocks(G, polys, k) {
+    polys.forEach(function (Q) {
+      var P = Q.map(function (a) { return [a[0] * k, a[1] * k]; }), y0 = 1e9, y1 = -1; P.forEach(function (a) { y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]); });
+      for (var y = Math.max(0, Math.floor(y0)); y <= Math.min(G.h - 1, Math.ceil(y1)); y++) {
+        var X = []; P.forEach(function (a, i) { var b = P[(i + 1) % P.length]; if ((a[1] > y) !== (b[1] > y)) X.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); });
+        X.sort(function (a, b) { return a - b; });
+        for (var i = 0; i + 1 < X.length; i += 2) for (var x = Math.max(0, Math.round(X[i])); x <= Math.min(G.w - 1, Math.round(X[i + 1])); x++) G.g[y * G.w + x] = 0;
+      }
+    });
   }
   function detect1(img, click, opt) {
     opt = opt || {};
     var k = Math.min(1, MAXW / Math.max(img.width, img.height)), G0 = grayOf(img, k);
     if (opt.text) eraseText(G0, opt.text, k);
+    if (opt.block) fillBlocks(G0, opt.block, k);
     var ax = refineSkew(G0, skewOf(G0)), C = [G0.w / 2, G0.h / 2], G = deskew(G0, ax), w = G.w, h = G.h;
     var seed = rotP([click[0] * k, click[1] * k], ax, C);
     // буквы, цифры и значки — отдельные мелкие пятна: убираем до заливки узких мест, иначе слипнутся со стеной

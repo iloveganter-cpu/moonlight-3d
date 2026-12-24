@@ -975,32 +975,28 @@
       return (S[k] = { L: pageScore(t, true), W: pageScore(t, false) });
     }, function () { return (S[k] = { L: 0, W: 0 }); });
   }
-  // спецификация светильников на листе (таблица «Наименование … Кол-во»)
-  function pageSpec(doc, n) {
-    return doc.getPage(n).then(function (pg) {
-      // координаты — через viewport: у страницы бывает смещённое начало (mediabox), а значки ведомости ищем по ним на картинке
+  // тексты листа с местом на нём. Координаты — через viewport: у страницы бывает смещённое начало (mediabox),
+  // а значки ведомости ищем по ним на картинке
+  function pageItems(doc, n) {
+    var S = doc._it || (doc._it = {});
+    return S[n] || (S[n] = doc.getPage(n).then(function (pg) {
       var V = pg.getViewport({ scale: 1 });
       return pg.getTextContent().then(function (tc) {
-        return window.MLPFix.spec(tc.items.map(function (o) { var m = o.transform, p = V.convertToViewportPoint(m[4], m[5]); return { s: o.str, x: p[0], y: p[1], h: Math.hypot(m[2], m[3]) }; }))
-          .filter(function (r) { return r.kind !== 'other'; });
+        return tc.items.map(function (o) { var m = o.transform, p = V.convertToViewportPoint(m[4], m[5]); return { s: o.str, x: p[0], y: p[1], h: Math.hypot(m[2], m[3]) }; });
       });
-    }).catch(function () { return []; });
+    }).catch(function () { return []; }));
   }
-  // ведомость светильников: на этом листе, иначе — на листе «Ведомость / спецификация освещения» того же проекта
+  // ведомость светильников: на этом листе, иначе — с другого листа проекта (план освещения с таблицей, «Ведомость
+  // освещения», «Ведомость электрики»); плюс «Условные обозначения» этого листа — знаки без количеств
   function specAny(doc, n) {
-    return pageSpec(doc, n).then(function (rows) {
-      if (rows.length || doc.numPages < 2) return { rows: rows, n: n };
-      var k = 0, found = { rows: [], n: n };
-      function next() {
-        if (++k > doc.numPages) return found;
-        if (k === n) return next();
-        return doc.getPage(k).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
-          var t = tc.items.map(function (x) { return x.str; }).join(' ').replace(/[À-ÿ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xc0 + 0x410); }).toLowerCase();
-          if (!/(ведомост|спецификац)[а-я\s]{0,20}(освещ|осветит|светильн)/.test(t)) return next();
-          return pageSpec(doc, k).then(function (r) { if (r.length) { found = { rows: r, n: k }; return found; } return next(); });
-        }, next);
+    return pageItems(doc, n).then(function (own) {
+      var P = []; P[n - 1] = own;
+      var r = window.MLPFix.sheetSpec(P, n - 1);
+      if (!r.rows.length && doc.numPages > 1) {
+        var a = []; for (var k = 1; k <= doc.numPages; k++) a.push(pageItems(doc, k));
+        return Promise.all(a).then(function (Q) { r = window.MLPFix.sheetSpec(Q, n - 1); r.n++; return r; });
       }
-      return next();
+      r.n++; return r;
     });
   }
   function docScores(doc) { var a = []; for (var k = 0; k < doc.numPages; k++) a.push(pageText(doc, k)); return Promise.all(a); }
@@ -1469,6 +1465,7 @@
           .then(function (a) {
             t.fx.ns = a[0]; t.fx.spec = a[1].rows;
             // ведомость на другом листе — значки берём с его картинки, а образцы на листе освещения не ищем
+            if (a[1].key.length) { t.fx.leg = window.MLPFix.legend(lim, a[1].key, lim._pdf.k, a[1].rows); return; }
             if (!a[1].rows.length) return;
             return (a[1].n === lim._pdf.n ? Promise.resolve(lim) : pdfPage(lim._pdf.doc, a[1].n)).then(function (sp) {
               t.fx.leg = window.MLPFix.legend(sp, a[1].rows, sp._pdf.k); if (sp !== lim) t.fx.leg.table = null;
@@ -1480,8 +1477,9 @@
         if (tr !== t || !t.fx.reg) return;
         // сколько спотов и софитов по ведомости — по этому выбирается порог цвета
         var need = (t.fx.spec || []).reduce(function (s, r) { return r.kind === 'spot' ? s + r.n : s; }, 0);
+        var kinds = (t.fx.spec || []).reduce(function (o, r) { o[r.kind] = (o[r.kind] || 0) + r.n; return o; }, {});
         trMsg('Ищем светильники на листе… (до полуминуты на больших проектах)');
-        return fxFind({ lim: lim, ns: t.fx.ns, ppm: t.fx.ppm, need: need, L: t.fx.leg && t.fx.leg.syms.length ? t.fx.leg : null }).then(function (r) {
+        return fxFind({ lim: lim, ns: t.fx.ns, ppm: t.fx.ppm, need: need, L: t.fx.leg && t.fx.leg.syms.length ? t.fx.leg : null, kinds: kinds }).then(function (r) {
           if (tr !== t) return;
           // значки ищем на листе без линий, если там их не меньше половины (у некоторых проектов сами значки — линии)
           // и самая большая серия одинаковых значков не меньше: мусор (обрывки линий) — много мелких групп
@@ -1490,7 +1488,9 @@
           t.fx.useNs = !!r.B && inRooms(r.B) >= 0.5 * inRooms(r.A) && big(r.B) >= big(r.A);
           // по ведомости (если есть условные знаки) — тип, название и количество каждой метки
           var G = t.fx.useNs ? (r.CB || r.B) : (r.CA || r.A);
-          G.forEach(function (g) { fxAdd(t, g, g.kind !== 'spot' || g.pts.length >= 8); });
+          // люстры ведомость узнала — остальные «крупные знаки» (уголки проёмов, повторы мебели) сразу выключены
+          var known = G.some(function (g) { return g.legend && g.kind === 'pendant'; });
+          G.forEach(function (g) { fxAdd(t, g, g.legend || (g.kind === 'spot' ? g.pts.length >= 8 : !(known && g.kind === 'pendant'))); });
           trMsg(t.fx.groups.length ? '' : 'Значки светильников автоматически не нашлись — нажмите на любой значок светильника на листе, найдём все такие же.');
         });
       }, function () { if (tr === t) trMsg('Не удалось загрузить распознавание — проверьте интернет.'); })
@@ -1548,7 +1548,10 @@
   function fxAdd(t, g, on) {
     g.sheet = g.pts.length; // на всём листе — для сверки со спецификацией (она на всю квартиру)
     g.pts = g.pts.filter(function (p) { return fxWhere(t, p); });
-    if (!g.pts.length) return 0;
+    if (!g.pts.length) { // вся группа — в комнатах, которые не обводили: в список не идёт, но для сверки найдена
+      if (on !== false) { var aw = t.fx.away || (t.fx.away = {}); aw[g.kind] = (aw[g.kind] || 0) + g.sheet; }
+      return 0;
+    }
     // эти же значки уже найдены другой группой — та группа заменяется новой
     t.fx.groups = t.fx.groups.filter(function (o) {
       var same = o.pts.filter(function (p) { return g.pts.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < 6; }); }).length;
@@ -1612,7 +1615,8 @@
       if (r.kind === 'linear') { lin += r.n; return; }
       need[r.kind] = (need[r.kind] || 0) + r.n; (names[r.kind] = names[r.kind] || []).push(r.name + ' — ' + r.n);
     });
-    var got = {}, inR = {}; F.groups.forEach(function (g) {
+    var got = {}, inR = {}; for (var ak in F.away || {}) got[ak] = F.away[ak];
+    F.groups.forEach(function (g) {
       if (!g.on || g.type === 'off') return;
       got[g.type] = (got[g.type] || 0) + Math.max(g.sheet || 0, g.pts.length); inR[g.type] = (inR[g.type] || 0) + g.pts.length;
     });

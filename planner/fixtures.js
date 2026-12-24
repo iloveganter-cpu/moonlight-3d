@@ -546,6 +546,7 @@
     // \b в JS — только для латиницы: «бра» отдельным словом ищем по соседним буквам
     if (/(^|[^а-яё])бра([^а-яё]|$)|настен/.test(t)) return 'wall';
     if (/люстр|подвес/.test(t)) return 'pendant';
+    if (/софит|спот(?![а-яё])|точечн/.test(t)) return 'spot'; // «потолочный софит», «накладной спот» — тоже точка
     if (/плафон|накладн|потолочн/.test(t)) return 'ceiling';
     if (/встраив|точечн|спот|софит|трек|downlight/.test(t)) return 'spot';
     return 'other';
@@ -555,13 +556,20 @@
       // кириллица, записанная как latin-1 (cp1251): буквы и «№» (0xB9)
       return { s: String(o.s).replace(/[À-ÿ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xc0 + 0x410); }).replace(/¹/g, '№').trim(), x: o.x, y: o.y, h: o.h || 10 };
     }).filter(function (o) { return o.s; });
-    var out = [];
-    items.filter(function (o) { return /кол[-\s.]*во|количеств/i.test(o.s); }).forEach(function (H) {
-      var tol = 1.3 * H.h, nums = items.filter(function (o) { return /^\d{1,3}$/.test(o.s) && o.y > H.y + 0.5 * H.h && o.y < H.y + 60 * H.h && Math.abs(o.x - H.x) < 4 * H.h; })
-        .sort(function (a, b) { return a.y - b.y; });
+    var heads = items.filter(function (o) { return /кол[-\s.]*во|количеств/i.test(o.s); }), tabs = [];
+    // число относится к ближайшему сверху заголовку: таблицы часто стоят одна под другой
+    var headOf = function (o) {
+      var b = null; heads.forEach(function (H) { if (o.y > H.y + 0.5 * H.h && o.y < H.y + 60 * H.h && Math.abs(o.x - H.x) < 4 * H.h && (!b || H.y > b.y || (H.y === b.y && Math.abs(o.x - H.x) < Math.abs(o.x - b.x)))) b = H; });
+      return b;
+    };
+    var numbers = items.filter(function (o) { return /^\d{1,3}$/.test(o.s); }); numbers.forEach(function (o) { o.H = headOf(o); });
+    heads.forEach(function (H) {
+      // колонка «Вид» той же таблицы: там условный знак; левее неё — уже соседняя таблица
+      var V = null; items.forEach(function (o) { if (/^вид$/i.test(o.s) && o.x < H.x && o.x > H.x - 45 * H.h && Math.abs(o.y - H.y) < 1.5 * H.h && (!V || o.x > V.x)) V = o; });
+      var tol = 1.3 * H.h, nums = numbers.filter(function (o) { return o.H === H; }).sort(function (a, b) { return a.y - b.y; }), out = [];
       var rows = nums.map(function (o) { return { o: o, w: [] }; });
       items.forEach(function (o) {
-        if (/^\d{1,3}$/.test(o.s) || o.x > H.x - 0.5 * H.h || o.x < H.x - 25 * H.h) return; // соседние таблицы не берём
+        if (/^\d{1,3}$/.test(o.s) || o === V || o.x > H.x - 0.5 * H.h || o.x < H.x - 25 * H.h || (V && o.x < V.x - H.h)) return; // соседние таблицы не берём
         var best = null, bd = tol; rows.forEach(function (r) { var d = Math.abs(o.y - r.o.y); if (d <= bd) { bd = d; best = r; } });
         if (best) best.w.push(o);
       });
@@ -569,10 +577,49 @@
         if (!r.w.length) return;
         var name = r.w.sort(function (a, b) { return Math.abs(a.y - b.y) > 0.5 * H.h ? a.y - b.y : a.x - b.x; }).map(function (o) { return o.s; }).join(' ').replace(/\s+/g, ' ');
         // x — левый край названия, y — строка (по числу): слева от названия в колонке «Вид» обычно сам значок
-        if (name.length <= 90) out.push({ name: name, n: +r.o.s, kind: specKind(name), x: Math.min.apply(null, r.w.map(function (o) { return o.x; })), y: r.o.y, h: H.h });
+        if (name.length <= 90) out.push({ name: name, n: +r.o.s, kind: specKind(name), x: Math.min.apply(null, r.w.map(function (o) { return o.x; })), y: r.o.y, h: H.h, vx: V && V.x + 0.9 * V.h });
       });
+      if (out.length) tabs.push(out);
     });
-    return out;
+    // «по комнатам» и рядом общий итог: если одна таблица равна сумме остальных — берём только её
+    var sums = tabs.map(function (T) { return lightSum(T); }), all = sums.reduce(function (a, b) { return a + b; }, 0);
+    for (var i = 0; i < tabs.length; i++) if (tabs.length > 1 && sums[i] >= 5 && Math.abs(all - 2 * sums[i]) <= Math.max(1, 0.15 * sums[i])) return tabs[i];
+    return [].concat.apply([], tabs);
+  }
+  function lightSum(T) { return T.reduce(function (s, r) { return /spot|wall|pendant|ceiling/.test(r.kind) ? s + r.n : s; }, 0); }
+  // «Условные обозначения»: значок, справа «– люстра», количеств нет. Итог: [{ name, kind, x, y, h, key }]
+  function keyRows(items) {
+    items = items.map(function (o) {
+      return { s: String(o.s).replace(/[À-ÿ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xc0 + 0x410); }).trim(), x: o.x, y: o.y, h: o.h || 10 };
+    }).filter(function (o) { return o.s; });
+    var H = items.filter(function (o) { return /условн\S*\s+обознач/i.test(o.s); })[0]; if (!H) return [];
+    var L = [], out = [], last = H.y;
+    items.filter(function (o) { return o.y > H.y + 0.6 * H.h && o.y < H.y + 60 * H.h && o.x > H.x - 3 * H.h && o.x < H.x + 25 * H.h; }).sort(function (a, b) { return a.y - b.y; })
+      .forEach(function (o) { var l = L[L.length - 1]; if (l && Math.abs(l.y - o.y) < 0.5 * H.h) l.w.push(o); else L.push({ y: o.y, w: [o] }); });
+    for (var i = 0; i < L.length; i++) {
+      var l = L[i]; if (l.y - last > 5 * H.h) break; last = l.y;
+      var name = l.w.sort(function (a, b) { return a.x - b.x; }).map(function (o) { return o.s; }).join(' ').replace(/^[-–—\s]+/, '').replace(/\s+/g, ' ');
+      if (/^примечан/i.test(name)) break;
+      if (name && name.length <= 60) out.push({ name: name, kind: specKind(name), n: 0, x: l.w[0].x, y: l.y, h: H.h, key: true });
+    }
+    return out.some(function (r) { return /spot|wall|pendant|ceiling/.test(r.kind); }) ? out : [];
+  }
+  // Ведомость для листа i. P — тексты всех листов [[{ s, x, y, h }]]. Своя — с этого листа; иначе лучше с другого плана
+  // освещения (там рядом условные знаки), затем с листа «Ведомость освещения», ближайшего по номеру.
+  // Итог: { rows, n (номер листа с 0), key — строки «Условных обозначений» этого листа }
+  function sheetSpec(P, i) {
+    var light = function (k) { return spec(P[k] || []).filter(function (r) { return r.kind !== 'other'; }); };
+    var key = keyRows(P[i] || []), own = light(i); if (own.length) return { rows: own, n: i, key: [] };
+    var best = null, bs = -1;
+    P.forEach(function (it, k) {
+      if (k === i) return;
+      var rows = light(k), kinds = {}; rows.forEach(function (r) { kinds[r.kind] = 1; });
+      if (rows.length < 2 || Object.keys(kinds).length < 2 || lightSum(rows) < 3) return;
+      var t = it.map(function (o) { return o.s; }).join(' ').replace(/[À-ÿ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xc0 + 0x410); }).toLowerCase();
+      var s = (/план(?![а-я])[а-я\s]{0,25}(осветит|светильник|освещени)/.test(t) ? 2 : 0) + (/(ведомост|спецификац)[а-я\s]{0,20}(освещ|осветит|светильн)/.test(t) ? 1 : 0) - Math.abs(k - i) / 1000;
+      if (s > bs) { bs = s; best = { rows: rows, n: k, key: key }; }
+    });
+    return best || { rows: [], n: i, key: key };
   }
   // ---------- Значки из ведомости ----------
   // В ведомости дизайнер сам рисует значок каждого типа слева от названия (колонка «Вид») — это ключ к листу:
@@ -607,6 +654,15 @@
     }
     var p = cov(a, b), r = cov(b, a, oc); return p + r ? 2 * p * r / (p + r) : 0;
   }
+  // значок в четырёх поворотах: на плане бра и прямоугольные софиты стоят вдоль своей стены
+  function turns(o) {
+    if (!o.rot) {
+      o.rot = [{ s: o.sig, asp: o.asp }];
+      for (var t = 1; t < 4; t++) { var a = o.rot[t - 1], b = new Uint8Array(SG * SG); for (var y = 0; y < SG; y++) for (var x = 0; x < SG; x++) b[x * SG + SG - 1 - y] = a.s[y * SG + x]; o.rot.push({ s: b, asp: 1 / a.asp }); }
+    }
+    return o.rot;
+  }
+  function symSim(o, s, asp, oc) { return turns(o).reduce(function (m, t) { return Math.abs(Math.log(asp / t.asp)) > 0.35 ? m : Math.max(m, sigSim(s, t.s, oc)); }, 0); }
   // плотная рамка линий в окне (по маске)
   function tight(m, w, x0, y0, x1, y1) {
     var b = [x1, y1, x0, y0];
@@ -629,10 +685,51 @@
     return b && tight(m, w, Math.max(X0, b[0] + X0), Math.max(Y0, b[1] + Y0), Math.min(X1 - 1, b[2] + X0), Math.min(Y1 - 1, b[3] + Y0));
   }
   // rows — строки spec (x, y, h в единицах страницы), k — пикселей картинки на единицу страницы
-  function legend(img, rows, k) {
+  // Значки из колонки «Вид» или из «Условных обозначений»: цветные пятна столбца раздаём ближайшим строкам — крупный
+  // значок (люстра-«паук») бывает выше строки. spec — ведомость с количествами (у обозначений своих чисел нет)
+  function columnSyms(P, rows, k, spec) {
+    var w = P.w, h = P.h, d = P.d, r0 = rows[0], u = r0.h, key = r0.key;
+    var X0 = Math.min.apply(null, rows.map(function (r) { return key ? r.x - 9 * u : r.vx - 3 * u; })), X1 = Math.max.apply(null, rows.map(function (r) { return key ? r.x - 0.1 * u : r.vx + 3 * u; }));
+    var x0 = Math.max(0, Math.round(X0 * k)), x1 = Math.min(w - 1, Math.round(X1 * k));
+    var y0 = Math.max(0, Math.round((rows[0].y - 2.5 * u) * k)), y1 = Math.min(h - 1, Math.round((rows[rows.length - 1].y + 1.5 * u) * k));
+    if (x1 - x0 < 8 || y1 - y0 < 8) return [];
+    var ink = new Uint8Array(w * h), soft = new Uint8Array(w * h), cs = [], x, y;
+    for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) { var i = (y * w + x) * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), sa = Math.max(d[i], d[i + 1], d[i + 2]) - mn; if (sa >= 25) ink[y * w + x] = 1; if (sa >= 15 || mn < 225) soft[y * w + x] = 1; }
+    comps(ink, w, h, function (c) {
+      if (c.x0 <= x0 || c.y0 <= y0 || c.x1 >= x1 || c.y1 >= y1 || Math.min(c.w, c.h) < 3 || c.px.length < 8) return;
+      var cy = (c.y0 + c.y1) / 2 / k, b = null, bd = 1.6 * u; rows.forEach(function (r) { var q = Math.abs(cy - (r.y - 0.35 * r.h)); if (q < bd) { bd = q; b = r; } });
+      if (b) cs.push({ c: c, r: b, S: c.w * c.h });
+    }, x0, y0, x1 + 1, y1 + 1);
+    var out = [];
+    rows.forEach(function (r) {
+      if (!/spot|wall|pendant|ceiling/.test(r.kind)) return;
+      var mine = cs.filter(function (o) { return o.r === r; }), mx = mine.reduce(function (m, o) { return Math.max(m, o.S); }, 0);
+      // из нескольких крупных — ближайший к названию; его внутренние части (кружок в круге) входят сами
+      var o = mine.filter(function (q) { return q.S >= 0.5 * mx; }).sort(function (a, b) { return b.c.x1 - a.c.x1; })[0]; if (!o) return;
+      var c = o.c, big = Math.max(c.w, c.h) > 16; if (big && c.px.length > 0.75 * c.w * c.h) return; // заливка, фото
+      var b = [c.x0, c.y0, c.x1, c.y1], s = sigOf(soft, w, b); if (!s) return;
+      var c0 = c.px[0], m0 = -1; c.px.forEach(function (q) { var v = Math.max(d[4 * q], d[4 * q + 1], d[4 * q + 2]) - Math.min(d[4 * q], d[4 * q + 1], d[4 * q + 2]); if (v > m0) { m0 = v; c0 = q; } });
+      var n = key ? (spec || []).reduce(function (a, q) { return q.kind === r.kind ? a + q.n : a; }, 0) : r.n;
+      if (Math.min(c.w, c.h) < 5) return; // чёрточка похожа на что угодно
+      out.push({ kind: r.kind, name: r.name, n: n, sig: s, b: b, asp: c.w / c.h, col: [d[4 * c0], d[4 * c0 + 1], d[4 * c0 + 2]] });
+    });
+    return out;
+  }
+  function legend(img, rows, k, spec) {
     var P = full(img), w = P.w, h = P.h, d = P.d, syms = [], T = null;
+    if (rows[0] && rows[0].key) {
+      var K0 = rows[0], KN = rows[rows.length - 1];
+      return { syms: columnSyms(P, rows, k, spec), table: [(K0.x - 10 * K0.h) * k, (K0.y - 3 * K0.h) * k, (K0.x + 25 * K0.h) * k, (KN.y + 1.5 * K0.h) * k] };
+    }
+    // таблицы с колонкой «Вид» — отдельно (между значком и названием бывает столбец с фото)
+    var byV = {}; rows.forEach(function (r) { if (r.vx) (byV[Math.round(r.vx)] = byV[Math.round(r.vx)] || []).push(r); });
+    Object.keys(byV).forEach(function (v) {
+      var R = byV[v]; columnSyms(P, R, k).forEach(function (o) { syms.push(o); });
+      R.forEach(function (r) { var q = [(r.vx - 3 * r.h) * k, (r.y - 1.7 * r.h) * k, (r.x + 30 * r.h) * k, (r.y + 0.7 * r.h) * k]; T = T ? [Math.min(T[0], q[0]), Math.min(T[1], q[1]), Math.max(T[2], q[2]), Math.max(T[3], q[3])] : q; });
+    });
     var ink = new Uint8Array(w * h);
     rows.forEach(function (r) {
+      if (r.vx) return;
       if (r.x == null) return;
       var x0 = Math.max(0, Math.round((r.x - 9 * r.h) * k)), x1 = Math.min(w - 1, Math.round((r.x - 0.3 * r.h) * k));
       var y0 = Math.max(0, Math.round((r.y - 1.7 * r.h) * k)), y1 = Math.min(h - 1, Math.round((r.y + 0.7 * r.h) * k));
@@ -683,23 +780,27 @@
     // самый похожий значок ведомости; размер на плане — для разумности: люстра не меньше ~0,22 м, софит не больше ~0,25 м
     // (по одной форме маленький кружок софита не отличить от большого кружка люстры)
     var gsz = 0;
+    var ban = {}, scl = 0, lead = -1, leads = {}, seen = [];
     function bestSym(s, asp, sz, oc) {
       var bj = null, bv = 0;
       L.syms.forEach(function (o, j) {
-        if (Math.abs(Math.log(asp / o.asp)) > 0.35) return;
+        if (ban[j]) return;
+        // масштаб знаков: на плане они крупнее или мельче, чем в ведомости, но все примерно одинаково (люстры — по размеру модели)
+        var rs = sz / (Math.max(o.b[2] - o.b[0], o.b[3] - o.b[1]) + 1);
+        if (scl && (rs < 0.6 * scl || (o.kind !== 'pendant' && o.kind !== 'ceiling' && rs > 1.7 * scl))) return;
         if (ppm && ((o.kind === 'pendant' && Math.min(sz, gsz) < 0.22 * ppm) || (o.kind === 'spot' && Math.max(sz, gsz) > 0.25 * ppm))) return;
-        var v = sigSim(s, o.sig, oc); if (v > bv) { bv = v; bj = j; }
+        var v = symSim(o, s, asp, oc) + (j === lead ? 0.1 : 0); if (v > bv) { bv = v; bj = j; }
       });
       return [bj, bv];
     }
     var inT = function (p) { var t = L.table; return t && p[0] >= t[0] - 6 && p[0] <= t[2] + 6 && p[1] >= t[1] - 6 && p[1] <= t[3] + 6; };
     var rests = groups.map(function () { return []; });
-    groups.forEach(function (g, gi) {
+    var place = function (g, gi, pts) {
       var key = g.color ? g.color.map(Math.round).join(',') : '', m = masks[key] || (masks[key] = g.color ? softMask(P, g.color) : null);
       var om = m && (occs[key] || (occs[key] = occMask(P, g.color, m)));
       var rest = rests[gi]; gsz = Math.max(g.w, g.h) / (g.pair ? 2 : 1); // размер значка по группе — рамку на листе может раздуть сосед
-      var put = function (j, pts, p0) { var e = byS[j] = byS[j] || { pts: [], src: g, from: [] }; pts.forEach(function (q) { e.pts.push(q); }); e.from.push([gi, p0]); };
-      g.pts.forEach(function (p) {
+      var put = function (j, pts, p0, v) { var e = byS[j] = byS[j] || { pts: [], src: g, from: [] }; pts.forEach(function (q) { e.pts.push(q); }); e.from.push([gi, p0, v || 0, pts]); };
+      pts.forEach(function (p) {
         if (inT(p)) return; // образец в ведомости
         var best = null, bs = 0;
         if (m && L.syms.length) {
@@ -710,7 +811,7 @@
           if (b && g.pair) b = tight(m, w, Math.max(b[0], Math.round(p[0] - hw)), Math.max(b[1], Math.round(p[1] - hh)), Math.min(b[2], Math.round(p[0] + hw)), Math.min(b[3], Math.round(p[1] + hh)));
           var s = b && sigOf(m, w, b), asp = b && (b[2] - b[0] + 1) / (b[3] - b[1] + 1);
           var oc = s && sigOf(om, w, b);
-          if (s) { var r0 = bestSym(s, asp, Math.max(b[2] - b[0], b[3] - b[1]) + 1, oc); best = r0[0]; bs = r0[1]; }
+          if (s) { var r0 = bestSym(s, asp, Math.max(b[2] - b[0], b[3] - b[1]) + 1, oc); best = r0[0]; bs = r0[1]; if (!scl && best !== null && bs >= 0.6) seen.push([gi, best, (Math.max(b[2] - b[0], b[3] - b[1]) + 1) / (Math.max(L.syms[best].b[2] - L.syms[best].b[0], L.syms[best].b[3] - L.syms[best].b[1]) + 1)]); }
         }
         if (window.__fixdbg) { var D = window.__fixdbg.cls = window.__fixdbg.cls || []; D.push([Math.round(p[0]), Math.round(p[1]), b && [b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1], best, +bs.toFixed(2), s ? L.syms.map(function (o) { return +sigSim(s, o.sig, oc).toFixed(2); }) : null]); }
         if ((best === null || bs < 0.6) && b && Math.max(asp, 1 / asp) >= 1.35) {
@@ -726,9 +827,31 @@
         }
         // найденная люстра (крупный знак) меняет тип только на люстру ведомости: похожий кружок плафона — не повод
         if (best !== null && g.kind === 'pendant' && L.syms[best].kind !== 'pendant') best = null;
-        if (best !== null && bs >= 0.6) put(best, [p], p); else rest.push(p);
+        if (best !== null && bs >= 0.6) put(best, [p], p, bs); else rest.push(p);
       });
+    };
+    groups.forEach(function (g, gi) { place(g, gi, g.pts); });
+    // второй проход: масштаб — по самому частому знаку; в серии одинаковых меток спорные идут за большинством
+    if (seen.length >= 5) {
+      var cnt = {}; seen.forEach(function (q) { cnt[q[1]] = (cnt[q[1]] || 0) + 1; });
+      var top = +Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0], sc = seen.filter(function (q) { return q[1] === top; }).map(function (q) { return q[2]; }).sort(function (a, b) { return a - b; });
+      scl = sc[sc.length >> 1];
+      groups.forEach(function (g, gi) {
+        var c1 = {}; seen.forEach(function (q) { if (q[0] === gi) c1[q[1]] = (c1[q[1]] || 0) + 1; });
+        var j = Object.keys(c1).sort(function (a, b) { return c1[b] - c1[a]; })[0]; leads[gi] = j !== undefined && g.pts.length >= 6 && c1[j] >= 0.6 * g.pts.length ? +j : -1;
+      });
+      byS = {}; rests = groups.map(function () { return []; });
+      groups.forEach(function (g, gi) { lead = leads[gi]; place(g, gi, g.pts); }); lead = -1;
+    }
+    // бра, люстр, плафонов — единицы: если на знак записалось больше строки, оставляем самых похожих, а остальным
+    // ищем другой знак (пара «⊗» над «⊗» издалека похожа на бра)
+    var again = [];
+    Object.keys(byS).forEach(function (j) {
+      var o = L.syms[j], a = byS[j]; if (o.kind === 'spot' || !o.n || a.from.length <= o.n) return;
+      a.from.sort(function (x, y) { return y[2] - x[2]; });
+      again = again.concat(a.from.splice(o.n)); a.pts = [].concat.apply([], a.from.map(function (f) { return f[3]; })); ban[j] = true;
     });
+    again.forEach(function (f) { place(groups[f[0]], f[0], [f[1]]); });
     // значку досталось намного больше меток, чем в его строке, — ведомость не про эти значки (фото товара вместо
     // условного знака, похожие очертания): метки остаются в своих группах
     Object.keys(byS).forEach(function (j) {
@@ -746,16 +869,67 @@
       var same = g.legend && res.filter(function (o) { return o.legend && o.name === g.name; })[0];
       if (same) same.pts = same.pts.concat(g.pts); else res.push(g);
     });
+    // пара «⊗⊗» могла прийти и двумя точками, и двумя половинами — одну и ту же метку считаем один раз
+    res.forEach(function (g) {
+      if (!g.legend) return; var R = 0.6 * Math.min(g.w, g.h), U = [];
+      g.pts.forEach(function (p) { if (!U.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < R; })) U.push(p); });
+      g.pts = U;
+    });
     res.sort(function (a, b) { return b.pts.length - a.pts.length; });
     return res;
+  }
+  // Добор: значки ведомости, которых на листе нашлось меньше, чем в строке, ищем по их рисунку среди всех цветных
+  // пятен (автопоиск видит только серии одинаковых меток, а бра и подвесов — единицы, и каждое повёрнуто по-своему).
+  // Не больше, чем осталось по ведомости: лишнее похожее — мусор
+  function fill(img, G, L, need, ppm) {
+    var P = full(img), w = P.w, h = P.h, d = P.d, T = L.table;
+    // только в пределах плана: рамка по узнанным меткам с запасом 1,2 м (штамп, примечания, логотипы — мимо)
+    var B = [1e9, 1e9, -1e9, -1e9], big = G.some(function (g) { return g.legend && g.pts.length >= 5; }); G.forEach(function (g) { if (big ? g.legend : g.pts.length >= 3) g.pts.forEach(function (p) { B = [Math.min(B[0], p[0]), Math.min(B[1], p[1]), Math.max(B[2], p[0]), Math.max(B[3], p[1])]; }); });
+    if (B[0] > B[2]) return G; B = [B[0] - 1.2 * ppm, B[1] - 1.2 * ppm, B[2] + 1.2 * ppm, B[3] + 1.2 * ppm];
+    var got = {}; G.forEach(function (g) { got[g.kind] = (got[g.kind] || 0) + g.pts.length; });
+    var cols = []; G.map(function (g) { return g.color; }).concat(L.syms.map(function (o) { return o.col; })).forEach(function (c) {
+      if (!c || Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) < 40) return;
+      var u = hueOf(c[0], c[1], c[2]); if (!cols.some(function (q) { var e = Math.abs(q.u - u); return Math.min(e, 360 - e) < 25; })) cols.push({ u: u, c: c });
+    });
+    var C = [];
+    cols.forEach(function (q) {
+      var m = softMask(P, q.c), mx = L.syms.reduce(function (a, o) { return Math.max(a, o.b[2] - o.b[0], o.b[3] - o.b[1]); }, 0) * 1.7;
+      comps(m, w, h, function (c) {
+        var S = Math.max(c.w, c.h); if (S < 6 || S > mx || Math.min(c.w, c.h) < 3 || c.px.length < 8) return;
+        var x = (c.x0 + c.x1) / 2, y = (c.y0 + c.y1) / 2; if (x < B[0] || y < B[1] || x > B[2] || y > B[3]) return; if (T && x >= T[0] - 6 && x <= T[2] + 6 && y >= T[1] - 6 && y <= T[3] + 6) return;
+        C.push({ x: x, y: y, S: S, w: c.w, h: c.h, asp: c.w / c.h, s: sigOf(m, w, [c.x0, c.y0, c.x1, c.y1]), col: q.c });
+      });
+    });
+    var taken = function (c) { return G.some(function (g) { var R = 0.5 * Math.max(g.w, g.h, c.S); return g.pts.some(function (p) { return Math.hypot(p[0] - c.x, p[1] - c.y) < R; }); }); };
+    L.syms.map(function (o, j) { return { o: o, S: Math.max(o.b[2] - o.b[0], o.b[3] - o.b[1]) + 1 }; }).sort(function (a, b) { return b.S - a.S; }).forEach(function (q) {
+      var o = q.o, mine = G.filter(function (g) { return g.legend && g.name === o.name; })[0];
+      var rem = Math.min(o.n - (mine ? mine.pts.length : 0), (need[o.kind] || o.n) - (got[o.kind] || 0)); if (rem < 1 || q.S < 10) return;
+      var hit = C.filter(function (c) { return !c.used && c.S > 0.5 * q.S && c.S < 1.6 * q.S; }).map(function (c) { return { c: c, v: symSim(o, c.s, c.asp) }; })
+        .filter(function (a) { return a.v >= 0.8 && !taken(a.c); }).sort(function (a, b) { return b.v - a.v; });
+      if (!hit.length) return;
+      // на плане один и тот же знак одного размера: берём размер, на котором сошлось больше похожих
+      var ref = hit.slice(0, 12).map(function (a) { return { S: a.c.S, n: hit.filter(function (b) { return Math.abs(b.c.S - a.c.S) <= 0.15 * a.c.S + 1; }).reduce(function (s, b) { return s + b.v; }, 0) }; }).sort(function (a, b) { return b.n - a.n; })[0].S;
+      hit = hit.filter(function (a) { return Math.abs(a.c.S - ref) <= 0.15 * ref + 1; });
+      if (hit.length > 2 * rem + 3) hit = hit.filter(function (a) { return a.v >= 0.92; });
+      if (window.__fixdbg) (window.__fixdbg.fill = window.__fixdbg.fill || []).push([o.name, rem, ref, hit.map(function (a) { return a.v.toFixed(2) + '@' + Math.round(a.c.x) + ',' + Math.round(a.c.y); }).join(' ')]);
+      if (!hit.length || hit.length > 2 * rem + 3) return;
+      hit = hit.slice(0, rem); hit.forEach(function (a) { a.c.used = true; });
+      var pts = hit.map(function (a) { return [a.c.x, a.c.y]; }); got[o.kind] = (got[o.kind] || 0) + pts.length;
+      if (mine) mine.pts = mine.pts.concat(pts);
+      else G.push({ pts: pts, w: hit[0].c.w, h: hit[0].c.h, color: hit[0].c.col, kind: o.kind, name: o.name, need: o.n, legend: true });
+    });
+    return G;
   }
   // Поиск значков на листе целиком: оба варианта листа (с линиями и без), каждый — и по ведомости (L).
   // q: { lim, ns, ppm, need, L } — картинки (canvas, ImageBitmap или { width, height, data }). Долгий: в фоновом потоке
   function find(q) {
     var cl = function (G) { return G.map(function (g) { var o = {}; for (var k in g) o[k] = g[k]; o.pts = g.pts.slice(); return o; }); };
     var r = { A: auto(q.lim, q.ppm, q.need), B: q.ns ? auto(q.ns, q.ppm, q.need) : null };
-    if (q.L && q.L.syms.length) { r.CA = classify(q.lim, cl(r.A), q.L, q.ppm); r.CB = r.B && classify(q.ns, cl(r.B), q.L, q.ppm); }
+    if (q.L && q.L.syms.length) {
+      var nk = q.kinds || {};
+      r.CA = fill(q.lim, classify(q.lim, cl(r.A), q.L, q.ppm), q.L, nk, q.ppm); r.CB = r.B && fill(q.ns, classify(q.ns, cl(r.B), q.L, q.ppm), q.L, nk, q.ppm);
+    }
     return r;
   }
-  window.MLPFix = { find: find, legend: legend, classify: classify, spec: spec, register: register, sheets: sheets, auto: auto, byClick: byClick, _: { edgeDist: edgeDist, full: full, chan: chan, patch: patch, sim: sim, occMask: occMask, colorMask: colorMask } };
+  window.MLPFix = { find: find, sheetSpec: sheetSpec, legend: legend, classify: classify, spec: spec, register: register, sheets: sheets, auto: auto, byClick: byClick, _: { edgeDist: edgeDist, full: full, chan: chan, patch: patch, sim: sim, occMask: occMask, colorMask: colorMask } };
 })();

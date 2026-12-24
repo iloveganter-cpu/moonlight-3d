@@ -1197,6 +1197,12 @@ function extras(){
   ${x.b ? `<div class="mc-brand">${esc(x.b)}</div>` : ''}<h3>${esc(x.n)}</h3><div class="mk-sku">${x.s ? 'Арт. ' + esc(x.s) : ' '}</div>
   <div class="mk-buy"><div class="mk-price">${priceHtml(x)}</div><button type="button" class="mk-add">${x.p ? 'В корзину' : 'Спросить'}</button></div>
 </article>`; };
+    // калькулятор света с этим светильником — пока только бета (тест-сайт). Разделы: софиты, споты, треки, люстры, подвесы, потолочные, технические, бра
+    // (первая строка — основной каталог, вторая — тестовый)
+    const CALC = ['887994409951','418832749341','233961987274','919931700831','720977851371','414924395564','966295338414','178905467461',
+      '358807290324','932832328304','623190802294','854660388604','172763925644','148755078384','944808288974','795872567454'];
+    const calcUrl = x => typeof ML_BETA !== 'undefined' && x.p && (x.pu || []).some(p => CALC.includes(p)) && !/шинопровод|коннектор|заглушк|блок питания|драйвер|фиксатор|подвесной комплект|соединител/i.test(x.n)
+      ? 'https://moonlight-kg.store/planner-beta-x7?svet=' + x.id + (x.s ? '&art=' + encodeURIComponent(x.s) : '') : '';
     // корзина Тильды; без цены или без корзины — WhatsApp
     const waLink = x => `https://wa.me/${ML_WA}?text=` + encodeURIComponent(`Здравствуйте! Интересует ${x.n}${x.s ? ` (арт. ${x.s})` : ''}
 ${mlLink(x)}`);
@@ -1232,6 +1238,7 @@ ${mlLink(x)}`);
   <div class="mk-pop-price">${priceHtml(x)}</div>
   <button type="button" class="mk-add mk-add-l">${x.p ? 'В корзину' : 'Узнать цену в WhatsApp'}</button>
   ${room ? `<a class="mk-wa mc-room" href="/#ml-room=${room[1]}.${room[2]}${room[4] ? '.' + room[4] : ''}">${ICO.room}<span>Посмотреть в интерьере · ${room[3]}</span></a>` : ''}
+  ${calcUrl(x) ? `<a class="mk-wa mc-room" href="${esc(calcUrl(x))}" target="_blank" rel="noopener">${ICO.room}<span>Рассчитать для моей комнаты</span></a>` : ''}
   <a class="mk-wa" href="${waLink(x)}" target="_blank" rel="noopener">${ICO.wa}<span>Спросить в WhatsApp</span></a>
   <button type="button" class="mk-wa mk-share">${ICO.share}<span>Поделиться ссылкой</span></button>
   ${x.sp && x.sp.length ? `<div class="mk-specs-hd"><span>Характеристики</span><button type="button" class="mk-copy">${ICO.copy}<span>Скопировать характеристики</span></button></div><dl class="mk-specs">${x.sp.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}

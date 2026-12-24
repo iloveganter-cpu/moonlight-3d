@@ -103,6 +103,17 @@
     '.mlp .pk-i{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;padding:10px;font:inherit;font-size:13px;cursor:pointer}.mlp .pk-i:hover,.mlp .pk-i:focus-visible{border-color:#000}' +
     '.mlp .pk-i img,.mlp .pk-i>i{width:100%;aspect-ratio:1.25;object-fit:contain}.mlp .pk-n{line-height:1.3;flex:1}.mlp .pk-s{color:var(--mute);font-size:12px}.mlp .pk-e{font-size:12px;color:#a14a00}.mlp .pk-e.ok{color:#1b7f3a}.mlp .pk-i b{font-size:15px}' +
     '@media (max-width:560px){.mlp .pk{padding:0}.mlp .pk-box{height:100%;border-radius:0}.mlp .pk-l{grid-template-columns:1fr 1fr;padding:10px}}' +
+    '.mlp .start{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 18px;font-size:15px}.mlp .start-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}' +
+    '.mlp .start-b button{border:1px solid #ccc;border-radius:8px;background:#fff;color:#000;padding:12px;text-align:left;font:inherit;cursor:pointer}.mlp .start-b button:hover{border-color:#000}.mlp .start-b b{display:block;font-size:15px}.mlp .start-b span{font-size:12px;color:var(--mute)}' +
+    '.mlp .msg{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#e3f2fd;border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:14px}.mlp .msg{position:relative;padding-right:44px}.mlp .msg .x{position:absolute;right:8px;top:12px}.mlp .msg span{flex:1;min-width:180px}.mlp .msg input{flex-basis:100%}' +
+    '.mlp .more summary{cursor:pointer;font-size:13px;color:var(--mute);padding:6px 0;user-select:none}.mlp .more[open] summary{margin-bottom:6px;color:#000}.mlp details.card.more{padding:8px 16px}' +
+    '.mlp .addrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.mlp .addrow button{height:34px;padding:0 12px;border:1px solid #000;border-radius:17px;background:#fff;color:#000;font:inherit;font-size:13px;cursor:pointer}' +
+    '.mlp .step{display:grid;grid-template-columns:36px minmax(0,1fr) 36px}.mlp .step button{border:1px solid #ccc;background:#fff;color:#000;font-size:20px;line-height:1;cursor:pointer;padding:0}.mlp .step button:first-child{border-radius:6px 0 0 6px;border-right:0}.mlp .step button:last-child{border-radius:0 6px 6px 0;border-left:0}' +
+    '.mlp .step input{border-radius:0;text-align:center;-moz-appearance:textfield}.mlp .step input::-webkit-inner-spin-button,.mlp .step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}' +
+    '.mlp .grp .row.g2{grid-template-columns:minmax(118px,1.3fr) minmax(0,1fr) minmax(0,1fr);align-items:end}.mlp .grp.flash{box-shadow:0 0 0 3px #90caf9}.mlp .pr-line a{color:inherit;font-size:12px}.mlp #mlp-fixall{margin-top:12px}.mlp .chk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}.mlp .chk[hidden]{display:none}.mlp .chk span{flex:1;min-width:180px}' +
+    '.mlp .dock{display:none}' +
+    '@media (max-width:900px){.mlp{padding-bottom:84px}.mlp input,.mlp select{font-size:16px}.mlp .dock:not([hidden]){position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5000;display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 14px;border:0;border-radius:10px;background:#111;color:#fff;font:inherit;font-size:14px;text-align:left;box-shadow:0 4px 18px rgba(0,0,0,.3);cursor:pointer}.mlp .dock b{font-size:16px}.mlp .dock i{margin-left:auto;font-style:normal;opacity:.75;white-space:nowrap}}' +
+    '@media (max-width:560px){.mlp .start-b{grid-template-columns:1fr;gap:8px}.mlp .start-b button{padding:10px 12px}}' +
     '.mlp .tlen{display:inline-flex;align-items:center;gap:6px}.mlp .tools .tlen input{width:110px;height:32px}' +
     '@media (max-width:900px){.mlp .wrap{grid-template-columns:minmax(0,1fr)}.mlp .main{order:-1}.mlp .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
     '@media (max-width:480px){.mlp h2{font-size:23px}.mlp .row.m1{grid-template-columns:minmax(0,1fr)}.mlp .seg button{font-size:11px}.mlp .sum b{font-size:20px}}';
@@ -112,27 +123,34 @@
   root.innerHTML = '<style>' + css + '</style>' +
     '<h2>Планировщик освещения<span class="beta">бета</span></h2>' +
     '<p class="sub">Нарисуйте комнату, расставьте светильники — карта покажет, где светло, а где темно.</p>' +
+    '<div class="start" id="mlp-start"><b>С чего начнём?</b><div class="start-b">' +
+      '<button type="button" data-go="size"><b>Ввести размеры</b><span>длина, ширина, тип комнаты</span></button>' +
+      '<button type="button" data-go="plan"><b>Загрузить план</b><span>PDF проекта, фото или скан</span></button>' +
+      '<button type="button" data-go="demo"><b>Посмотреть пример</b><span>квартира из трёх комнат</span></button></div></div>' +
+    '<div class="msg" id="mlp-msg" hidden></div>' +
     '<div class="symrec" id="mlp-symrec" hidden></div>' +
     '<div class="wrap"><div class="side">' +
       '<div class="card" id="mlp-c-apt" hidden><h3>Квартира</h3><div id="mlp-apt"></div>' +
-        '<div class="hint">Нажмите на комнату на плане или в списке — откроются её светильники.</div></div>' +
-      '<div class="card" id="mlp-c-room"><h3>Помещение</h3>' +
+        '<div class="hint">Нажмите на комнату на плане или в списке — откроются её светильники.</div>' +
+        '<button type="button" class="btn small" id="mlp-fixall" hidden>Довести все комнаты до нормы</button><div class="hint" id="mlp-fixmsg" hidden></div></div>' +
+      '<div class="card" id="mlp-c-room"><h3>1. Помещение</h3>' +
+        '<div class="row one"><div><label>Тип помещения</label><select data-k="room">' + opts(ROOMS, 0, function (r) { return r[0] + (r[1] ? ' — ' + r[1] + ' лк' : ''); }) + '</select></div></div>' +
         '<div class="seg" id="mlp-shape">' + SHAPES.map(function (s) { return '<button type="button" data-shape="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
         '<div class="row" id="mlp-dims"></div>' +
-        '<div class="tools" style="margin:0 0 4px"><button type="button" class="btn small ghost" id="mlp-trace">Обвести по своему плану</button>' +
+        '<div class="tools" style="margin:0 0 4px"><button type="button" class="btn small ghost" id="mlp-trace">Загрузить план (PDF, фото)</button>' +
           '<input type="file" id="mlp-file" accept="image/*,.pdf,application/pdf" hidden><input type="file" id="mlp-ffile" accept="image/*,.pdf,application/pdf" hidden></div>' +
-        '<div class="hint" style="margin:0 0 12px">Фото или скан плана (БТИ, от застройщика, от дизайнера) — картинка или PDF.</div>' +
-        '<div class="row three"><div><label>Потолок, м</label><input data-k="H" type="number" step="0.05" min="1.8"></div>' +
-          '<div><label>Рабочая пов., м</label><input data-k="wp" type="number" step="0.05" min="0" max="1.2"></div>' +
-          '<div><label>Норма, лк</label><input data-k="E" type="number" step="10" min="10"></div></div>' +
-        '<div class="row m1"><div><label>Тип помещения</label><select data-k="room">' + opts(ROOMS, 0, function (r) { return r[0] + (r[1] ? ' — ' + r[1] + ' лк' : ''); }) + '</select></div>' +
-          '<div><label>Отделка</label><select data-k="refl">' + opts(REFL, 1) + '</select></div></div>' +
-        '<div class="row one"><div><label>Условия</label><select data-k="kz">' + opts(KZ, 1) + '</select></div></div>' +
+        '<div class="hint" style="margin:0 0 12px">Из БТИ, от застройщика или дизайнера. Стены найдём сами, файл никуда не отправляется.</div>' +
+        '<div class="row"><div><label>Высота потолка, м</label><input data-k="H" type="number" step="0.05" min="1.8"></div>' +
+          '<div><label>Стены и потолок</label><select data-k="refl">' + opts(REFL, 1) + '</select></div></div>' +
+        '<details class="more"><summary>Точные настройки</summary><div class="row"><div><label>Норма, лк</label><input data-k="E" type="number" step="10" min="10"></div>' +
+          '<div><label>Рабочая поверхность, м</label><input data-k="wp" type="number" step="0.05" min="0" max="1.2"></div></div>' +
+          '<div class="hint">Рабочая поверхность — высота, на которой считаем свет: стол 0,8 м, пол 0.</div>' +
+          '<div class="row one" style="margin-top:10px"><div><label>Условия</label><select data-k="kz">' + opts(KZ, 1) + '</select></div></div></details>' +
       '</div>' +
-      '<div class="card" id="mlp-c-lum"><h3>Светильники <button type="button" class="btn small ghost" id="mlp-add">+ Добавить</button></h3><div id="mlp-groups"></div>' +
-        '<div class="hint">Мощность, число ламп и световой поток — в характеристиках товара. Если указан поток в люменах, выбирайте «лм» — так точнее.</div></div>' +
-      '<div class="card" id="mlp-c-el"><h3>Электричество</h3><div class="row"><div><label>Часов в день</label><input data-k="hours" type="number" step="0.5" min="0" max="24"></div>' +
-        '<div><label>Тариф, сом/кВт·ч</label><input data-k="tariff" type="number" step="0.01" min="0"></div></div></div>' +
+      '<div class="card" id="mlp-c-lum"><h3>2. Светильники</h3><div id="mlp-groups"></div>' +
+        '<div class="addrow"><span>Добавить:</span>' + [['pendant', 'Люстру'], ['ceiling', 'Плафон'], ['spot', 'Споты'], ['wall', 'Бра']].map(function (a) { return '<button type="button" data-addg="' + a[0] + '">+ ' + a[1] + '</button>'; }).join('') + '</div></div>' +
+      '<details class="card more" id="mlp-c-el"><summary>Электричество: часы и тариф</summary><div class="row"><div><label>Часов в день</label><input data-k="hours" type="number" step="0.5" min="0" max="24"></div>' +
+        '<div><label>Тариф, сом/кВт·ч</label><input data-k="tariff" type="number" step="0.01" min="0"></div></div></details>' +
     '</div><div class="main">' +
       '<div class="rtabs" id="mlp-rtabs"></div>' +
       '<div class="plan"><div class="views"><button type="button" data-view="plan" class="on">План</button><button type="button" data-view="3d">3D</button></div>' +
@@ -155,16 +173,16 @@
           '<button type="button" class="btn small ghost" id="mlp-redo" title="Ctrl+Y" disabled>Вернуть</button>' +
           '<button type="button" class="btn small ghost" id="mlp-auto">Расставить автоматически</button>' +
           '<label><input type="checkbox" id="mlp-iso" checked> Линии равной освещённости</label>' +
-          '<label id="mlp-bgrow" hidden><input type="checkbox" id="mlp-bgshow" checked> План-подложка</label></div>' +
+          '<label id="mlp-bgrow" hidden><input type="checkbox" id="mlp-bgshow" checked> План-подложка</label><button type="button" class="btn small ghost" id="mlp-new">Начать заново</button></div>' +
         '<div class="tools" id="mlp-tools3d" hidden><div class="seg two"><button type="button" data-m3="real" class="on">Как будет выглядеть</button><button type="button" data-m3="map">Карта люксов</button></div>' +
           '<button type="button" class="btn small ghost" id="mlp-cam">Сбросить вид</button></div>' +
-        '<div class="hint" id="mlp-hint2d">Светильники и углы комнаты можно перетаскивать. Чтобы добавить угол — потяните за «+» на стене; убрать — двойной щелчок или двойное касание угла.</div>' +
+        '<div class="hint" id="mlp-hint2d">Светильники и углы комнаты можно перетаскивать, двойной щелчок по светильнику убирает его. Чтобы добавить угол — потяните за «+» на стене; убрать — двойной щелчок или двойное касание угла.</div>' +
         '<div class="hint" id="mlp-hint3d" hidden>Вращайте мышью или пальцем, колесо или два пальца — приближение. Ближние стены и потолок скрываются, чтобы было видно комнату. Яркость поверхностей — из расчёта; двигать светильники — на вкладке «План».</div>' +
       '</div>' +
-      '<div class="sum" id="mlp-sum"></div><div class="verdict" id="mlp-verdict"></div><div class="rec" id="mlp-rec" hidden></div><div class="card buy" id="mlp-buy" hidden></div>' +
-      '<div class="acts"><button type="button" class="btn" id="mlp-pdf">Скачать расчёт в PDF</button><a class="btn wa" id="mlp-wa" target="_blank" rel="noopener">Обсудить с консультантом в WhatsApp</a></div>' +
+      '<div class="verdict" id="mlp-verdict"></div><div class="hint note chk" id="mlp-chk" hidden></div><div class="sum" id="mlp-sum"></div><div class="rec" id="mlp-rec" hidden></div><div class="card buy" id="mlp-buy" hidden></div>' +
+      '<div class="acts"><button type="button" class="btn" id="mlp-pdf">Скачать расчёт в PDF</button><button type="button" class="btn ghost" id="mlp-share">Ссылка на расчёт</button><a class="btn wa" id="mlp-wa" target="_blank" rel="noopener">Обсудить с консультантом в WhatsApp</a></div>' +
       '<p class="note">Ориентировочный расчёт по типовым кривым света с учётом отражения от стен и потолка, статистика без полосы 0,5 м у стен. Не заменяет проект в DIALux — для него обратитесь к нам.</p>' +
-    '</div></div>';
+    '</div></div><button type="button" class="dock" id="mlp-dock" hidden></button>';
 
   function $(id) { return document.getElementById(id); }
   function num(v) { v = parseFloat(String(v).replace(',', '.')); return isFinite(v) ? v : 0; }
@@ -375,22 +393,26 @@
         '<select data-f="type">' + Object.keys(M.TYPES).map(function (k) { return '<option value="' + k + '"' + (k === g.type ? ' selected' : '') + '>' + M.TYPES[k].name + '</option>'; }).join('') + '</select>' +
         '<label class="sw" title="Включить / выключить группу — чтобы увидеть вклад каждой"><input type="checkbox" data-f="on"' + (g.on !== false ? ' checked' : '') + '><span></span></label>' +
         '<button type="button" class="x" data-del title="Убрать">×</button></div>' +
-        (g.type === 'spot' ? prodHTML(g) : '') +
-        (g.prod ? '<div class="row"><div><label>Сколько шт.</label><input data-f="count" type="number" min="0" max="60" step="1" value="' + g.count + '"></div>' +
-          (g.lamp ? '<div><label>Ламп в одном</label><input data-f="lamps" type="number" min="1" max="4" step="1" value="' + g.lamps + '"></div>' : '<div></div>') + '</div>' :
-        '<div class="row three"><div><label>Сколько шт.</label><input data-f="count" type="number" min="0" max="60" step="1" value="' + g.count + '"></div>' +
-        '<div><label>Ламп в одном</label><input data-f="lamps" type="number" min="1" step="1" value="' + g.lamps + '"></div>' +
-        '<div><label>Единицы</label><select data-f="mode"><option value="w"' + (g.mode === 'w' ? ' selected' : '') + '>Вт</option><option value="lm"' + (g.mode === 'lm' ? ' selected' : '') + '>лм</option></select></div></div>' +
-        '<div class="row"><div><label>' + (g.mode === 'w' ? 'Вт на лампу' : 'лм на лампу') + '</label><input data-f="' + (g.mode === 'w' ? 'watts' : 'lm') + '" type="number" min="0" step="' + (g.mode === 'w' ? 0.5 : 10) + '" value="' + (g.mode === 'w' ? g.watts : g.lm) + '"></div>' +
-        '<div><label>Источник света</label><select data-f="eff">' + LAMPS.map(function (l, k) { return '<option value="' + k + '"' + (k === (g.eff || 0) ? ' selected' : '') + '>' + l[0] + '</option>'; }).join('') + '</select></div></div>') +
-        '<div class="row">' + (wall ? '<div><label>Высота, м</label><input data-f="mountH" type="number" min="0.5" step="0.05" value="' + g.mountH + '"></div>'
-              : '<div><label>Свес, м</label><input data-f="drop" type="number" min="0" step="0.05" value="' + g.drop + '"></div>') +
-        (g.type === 'spot' ? '<div><label>Угол луча, °</label><input data-f="beam" type="number" min="8" max="150" step="1" value="' + g.beam + '"></div>' : '<div></div>') + '</div>' +
-        (g.type === 'pendant' || g.type === 'wall' ? '<div class="hint">В карточке часто указана <b>максимальная</b> мощность патрона («5×40 Вт E14») — это не мощность лампы. LED-лампа E14 обычно 5–7 Вт, E27 — 8–12 Вт.</div>' : '') +
+        prodHTML(g) + groupFields(g, wall) +
         '<div class="hint note" data-note' + (g.note ? '' : ' hidden') + '>' + esc(g.note || '') + '</div>' +
         '<div class="hint" data-info></div></div>';
     }).join('') || '<div class="hint">Добавьте светильник.</div>';
     updateGroupInfo();
+  }
+  // На виду — количество и лампы; единицы, источник света, свес и угол луча — под «Ещё». Раскрытое остаётся раскрытым
+  var det = {};
+  function groupFields(g, wall) {
+    var auto = g.prod && !g.prod.man, f = function (l, k, a) { return '<div><label>' + l + '</label><input data-f="' + k + '" type="number" value="' + g[k] + '" ' + a + '></div>'; };
+    var sel = function (l, k, o) { return '<div><label>' + l + '</label><select data-f="' + k + '">' + o + '</select></div>'; };
+    var more = (auto ? '' : '<div class="row">' + sel('Мощность в', 'mode', '<option value="w"' + (g.mode === 'w' ? ' selected' : '') + '>ваттах</option><option value="lm"' + (g.mode === 'lm' ? ' selected' : '') + '>люменах (точнее)</option>') +
+        sel('Источник света', 'eff', LAMPS.map(function (l, k) { return '<option value="' + k + '"' + (k === (g.eff || 0) ? ' selected' : '') + '>' + l[0] + '</option>'; }).join('')) + '</div>') +
+      '<div class="row">' + (wall ? f('Высота от пола, м', 'mountH', 'min="0.5" step="0.05"') : f('Свес от потолка, м', 'drop', 'min="0" step="0.05"')) +
+      (g.type === 'spot' ? f('Угол луча, °', 'beam', 'min="8" max="150" step="1"') : '<div></div>') + '</div>' +
+      (!auto && (g.type === 'pendant' || wall) ? '<div class="hint">В карточке часто указана <b>максимальная</b> мощность патрона («5×40 Вт E14») — это не мощность лампы.</div>' : '');
+    return '<div class="row g2"><div><label>Сколько шт.</label><div class="step"><button type="button" data-step="-1" aria-label="Меньше">−</button><input data-f="count" type="number" min="0" max="60" step="1" inputmode="numeric" value="' + g.count + '"><button type="button" data-step="1" aria-label="Больше">+</button></div></div>' +
+      (!auto || g.lamp ? f('Ламп в одном', 'lamps', 'min="1" max="60" step="1"') : '<div></div>') +
+      (auto ? '<div></div>' : g.mode === 'w' ? f('Вт на лампу', 'watts', 'min="0" step="0.5"') : f('лм на лампу', 'lm', 'min="0" step="10"')) + '</div>' +
+      '<details class="more" data-more="' + g.id + '"' + (det[g.id] ? ' open' : '') + '><summary>Ещё: ' + (auto ? '' : 'люмены, ') + (wall ? 'высота' : 'свес') + (g.type === 'spot' ? ', угол луча' : '') + '</summary>' + more + '</details>';
   }
   function updateGroupInfo() {
     st.groups.forEach(function (g) {
@@ -405,50 +427,73 @@
   function dropProd(g) { delete g.prod; delete g.lamp; delete g.pw; }
   function som(v) { return fmt(v) + ' сом'; }
   function thumb(x) { return x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy">' : '<i></i>'; }
+  var KINDN = { spot: 'Споты и софиты', pendant: 'Люстры и подвесы', ceiling: 'Потолочные светильники', wall: 'Бра' };
   function prodHTML(g) {
     if (!g.prod) return '<button type="button" class="btn small ghost pr-pick" data-pick>Выбрать из каталога Moonlight</button>';
-    var line = function (x, k) { return '<div class="pr-line">' + thumb(x) + '<div><b>' + esc(x.n) + '</b><span>' + k + '</span></div></div>'; };
-    return '<div class="pr-card">' + line(g.prod, som(g.prod.p) + (g.lamp ? '' : g.prod.lm ? ' · ' + fmt(g.prod.lm) + ' лм' : ' · поток примерный, посчитан по мощности')) +
+    var P = g.prod, line = function (x, k) { return '<div class="pr-line">' + thumb(x) + '<div><b>' + esc(x.n) + '</b><span>' + k + '</span>' + (x.u ? ' <a href="' + esc(x.u) + '" target="_blank" rel="noopener">на сайте ↗</a>' : '') + '</div></div>'; };
+    var warn = P.gone || (g.lamp && g.lamp.gone) ? 'Этого товара сейчас нет в каталоге — выберите замену.' : P.man ? (P.k ? 'Ламп ' + P.k + ' с указанным потоком в каталоге нет — впишите' : 'Мощность в карточке товара не указана — впишите') + ' мощность ниже, по ней посчитаем свет.'
+      : P.nl === false ? 'Сколько ламп в светильнике, в карточке не указано — проверьте поле «Ламп в одном».' : '';
+    return '<div class="pr-card">' + line(P, som(P.p) + (g.lamp || P.man ? '' : P.lm ? ' · ' + fmt(P.lm) + ' лм' : ' · свет примерный, по мощности')) +
       (g.lamp ? line(g.lamp, som(g.lamp.p) + ' · ' + fmt(g.lamp.lm) + ' лм · ' + fmt(g.lamp.w, 1) + ' Вт') : '') +
-      '<div class="pr-act"><button type="button" class="btn small ghost" data-pick>Заменить</button><button type="button" class="btn small ghost" data-unpick>Убрать товар</button></div></div>';
+      (P.tr ? '<div class="hint">Трековый: шинопровод и подвод питания добавьте отдельно.</div>' : '') + (warn ? '<div class="hint note">' + warn + '</div>' : '') +
+      '<div class="pr-act">' + (g.lamp ? '<button type="button" class="btn small ghost" data-pick="lamp">Другая лампа</button>' : '') + '<button type="button" class="btn small ghost" data-pick>Заменить</button><button type="button" class="btn small ghost" data-unpick>Убрать</button></div></div>';
   }
   function setProd(g, x, lamp) {
-    var one = function (q) { return { id: q.id, n: q.n, p: q.p, i: q.i, s: q.s, lm: q.lm }; };
-    dropProd(g); g.prod = one(x); g.lamps = x.lamps;
-    if (lamp) { g.lamp = one(lamp); g.lamp.w = lamp.w; g.mode = 'lm'; g.lm = lamp.lm; g.pw = lamp.w; g.eff = 0; g.beam = lamp.beam; }
-    else {
-      g.eff = 1; g.pw = x.w || 0; if (x.beam) g.beam = x.beam;
-      if (x.lm) { g.mode = 'lm'; g.lm = x.lm; } else { g.mode = 'w'; g.watts = x.w; }
-    }
+    var one = function (q) { return { id: q.id, n: q.n, p: q.p, i: q.i, s: q.s, u: q.u, lm: q.lm }; };
+    dropProd(g); g.prod = one(x); g.lamps = x.lamps; g.prod.nl = x.nl; if (x.kind === 'tr') g.prod.tr = 1;
+    if (lamp) { g.prod.k = x.sock; g.lamp = one(lamp); g.lamp.w = lamp.w; g.mode = 'lm'; g.lm = lamp.lm; g.pw = lamp.w; g.eff = 0; if (g.type === 'spot') g.beam = x.beam || lamp.beam; return; }
+    if (g.type === 'spot' && x.beam) g.beam = x.beam;
+    if (x.sock || !(x.w || x.lm)) { g.prod.man = 1; g.prod.k = x.sock; if (g.mode === 'lm') { g.mode = 'w'; g.watts = DEF[g.type].watts; } g.eff = x.sock ? 0 : 1; return; } // мощность впишет посетитель
+    g.eff = 1; g.pw = x.w || 0;
+    if (x.lm) { g.mode = 'lm'; g.lm = x.lm; if (!x.w) g.pw = 0; } else { g.mode = 'w'; g.watts = x.w; }
   }
-  var pk = null; // открытое окно выбора: { g, D, x — выбранный корпус, kind, col, q, every }
-  function openPick(g) {
+  function shopLoad(type) { return (window.MLPShop ? Promise.resolve() : loadScript(BASE + 'shopcat.js' + VER)).then(function () { return window.MLPShop.load(type); }); }
+  // Расчёт открыт из сохранения или по ссылке: цены и данные товаров берём свежие, снятые с продажи помечаем
+  function refreshProds() {
+    var types = {}; rooms.forEach(function (r) { r.groups.forEach(function (g) { if (g.prod) types[g.type] = 1; }); });
+    Object.keys(types).forEach(function (t) {
+      shopLoad(t).then(function (D) {
+        var by = {}; D.fix.concat(D.lamps).forEach(function (x) { by[x.id] = x; });
+        rooms.forEach(function (r) { r.groups.forEach(function (g) {
+          if (!g.prod || g.type !== t) return;
+          [g.prod, g.lamp].forEach(function (q) { if (!q) return; var x = by[q.id]; if (!x) { q.gone = 1; return; } delete q.gone; ['n', 'p', 'i', 's', 'u'].forEach(function (k) { q[k] = x[k]; }); });
+          if (g.lamp && by[g.lamp.id]) { var l = by[g.lamp.id]; g.lamp.lm = g.lm = l.lm; g.lamp.w = g.pw = l.w; }
+        }); });
+        if (!all) renderGroups(); update();
+      }, function () {});
+    });
+  }
+  var pk = null; // открытое окно выбора: { g, D, x — выбранный светильник, kind, col, q, every }
+  function openPick(g, lampOnly) {
     closePick();
-    pk = { g: g, kind: '', col: '', q: '', every: false };
+    pk = { g: g, kind: '', col: '', q: '', every: false, back: document.activeElement };
     var o = document.createElement('div'); o.className = 'pk'; o.innerHTML = '<div class="pk-box" role="dialog" aria-modal="true" aria-label="Выбор из каталога"><div class="pk-h"><b></b><button type="button" class="x" data-pkx aria-label="Закрыть">×</button></div><div class="pk-f"></div><div class="pk-l"><div class="hint">Загружаем каталог…</div></div></div>';
-    root.appendChild(o); pk.el = o; document.body.style.overflow = 'hidden'; pickHead();
+    root.appendChild(o); pk.el = o; document.body.style.overflow = 'hidden'; pickHead(); o.querySelector('[data-pkx]').focus();
     var me = pk;
-    (window.MLPShop ? Promise.resolve() : loadScript(BASE + 'shopcat.js' + VER)).then(function () { return window.MLPShop.load(); })
-      .then(function (D) { if (pk !== me) return; pk.D = D; pickFilters(); pickList(); },
-        function () { if (pk === me) o.querySelector('.pk-l').innerHTML = '<div class="hint">Каталог не загрузился. Проверьте интернет и откройте окно ещё раз.</div>'; });
+    shopLoad(g.type).then(function (D) {
+      if (pk !== me) return; pk.D = D;
+      if (lampOnly && g.prod) { pk.x = D.fix.filter(function (x) { return x.id === g.prod.id; })[0] || null; if (pk.x) pk.lamps = g.lamps; }
+      pickHead(); pickFilters(); pickList();
+    }, function () { if (pk === me) o.querySelector('.pk-l').innerHTML = '<div class="hint">Каталог не загрузился. Проверьте интернет и откройте окно ещё раз.</div>'; });
   }
-  function closePick() { if (!pk) return; pk.el.remove(); document.body.style.overflow = ''; pk = null; }
-  function pickHead() { pk.el.querySelector('.pk-h b').textContent = pk.x ? 'Лампа ' + pk.x.sock + (pk.x.lamps > 1 ? ', ' + pk.x.lamps + ' шт. в корпус' : '') : 'Софиты и споты'; }
+  function closePick() { if (!pk) return; pk.el.remove(); document.body.style.overflow = ''; var b = pk.back; pk = null; if (b && b.isConnected) b.focus({ preventScroll: true }); }
+  function pickHead() { pk.el.querySelector('.pk-h b').textContent = pk.x ? 'Лампа ' + pk.x.sock + (pk.x.lamps > 1 ? ', ' + pk.x.lamps + ' шт. в светильник' : '') : KINDN[pk.g.type]; }
   function pickFilters() {
     var chip = function (k, v, t) { return '<button type="button" data-pf="' + k + ':' + v + '"' + (pk[k] === v ? ' class="on"' : '') + '>' + t + '</button>'; }, h;
-    if (pk.x) h = '<button type="button" data-pkback>← К корпусам</button><span class="pk-sel">' + esc(pk.x.n) + '</span>';
-    else h = chip('kind', '', 'Все') + chip('kind', 'in', 'Встраиваемые') + chip('kind', 'on', 'Накладные') + '<i></i>' + chip('col', 'w', 'Белые') + chip('col', 'b', 'Чёрные') +
+    if (pk.x) h = '<button type="button" data-pkback>← Назад</button><span class="pk-sel">' + esc(pk.x.n) + '</span>';
+    else h = (pk.D.kinds.length > 1 ? chip('kind', '', 'Все') + pk.D.kinds.map(function (k) { return chip('kind', k[0], k[1]); }).join('') + '<i></i>' : '') +
+      [['w', 'Белые'], ['b', 'Чёрные'], ['g', 'Золото, латунь']].map(function (c) { return chip('col', c[0], c[1]); }).join('') +
       '<input type="search" data-pq placeholder="Название или артикул" value="' + esc(pk.q) + '">';
-    if (rooms.length > 1) h += '<label><input type="checkbox" data-pevery' + (pk.every ? ' checked' : '') + '> Поставить во все комнаты вместо всех спотов</label>';
+    if (rooms.length > 1) h += '<label><input type="checkbox" data-pevery' + (pk.every ? ' checked' : '') + '> Поставить во всех комнатах, где есть ' + { spot: 'споты', pendant: 'люстры', ceiling: 'плафоны', wall: 'бра' }[pk.g.type] + '</label>';
     pk.el.querySelector('.pk-f').innerHTML = h;
   }
   function pickList() {
     var box = pk.el.querySelector('.pk-l'), h;
     if (!pk.x) {
-      var q = pk.q.trim().toLowerCase(), L = pk.D.fix.filter(function (x) { return (!pk.kind || x.kind === pk.kind) && (!pk.col || x.col === pk.col) && (!q || (x.n + ' ' + x.s).toLowerCase().indexOf(q) >= 0); });
+      var q = pk.q.trim().toLowerCase(), L = pk.D.fix.filter(function (x) { return (!pk.kind || x.kind === pk.kind) && (!pk.col || x.col.indexOf(pk.col) >= 0) && (!q || (x.n + ' ' + x.s).toLowerCase().indexOf(q) >= 0); });
       h = L.map(function (x) {
         return '<button type="button" class="pk-i" data-pid="' + x.id + '">' + thumb(x) + '<span class="pk-n">' + esc(x.n) + '</span><span class="pk-s">' +
-          (x.sock ? 'лампа ' + x.sock + (x.lamps > 1 ? ' × ' + x.lamps : '') + ' отдельно' : 'LED ' + fmt(x.w, 1) + ' Вт') + '</span><b>' + som(x.p) + '</b></button>';
+          (x.sock ? (x.lamps > 1 ? 'лампы ' : 'лампа ') + x.sock + (x.lamps > 1 ? ' × ' + x.lamps : '') + ' отдельно' : x.lm ? 'LED ' + fmt(x.lm) + ' лм' : x.w ? 'LED ' + fmt(x.w, 1) + ' Вт' : 'LED, мощность не указана') + '</span><b>' + som(x.p) + '</b></button>';
       }).join('') || '<div class="hint">Ничего не нашлось — измените фильтр.</div>';
     } else {
       // для каждой лампы — что получится в этой комнате при нынешнем количестве
@@ -461,27 +506,27 @@
     box.innerHTML = h; box.scrollTop = 0;
   }
   function pickLux(x, lamp) {
-    var g = pk.g, t = {}; for (var k in g) t[k] = g[k]; setProd(t, x, lamp);
+    var g = pk.g, t = {}; for (var k in g) t[k] = g[k]; setProd(t, x, lamp); if (pk.lamps) t.lamps = pk.lamps;
     var L = lumsAll().filter(function (l) { return l.g !== g; }).concat(g.pos.map(function (p) { return { x: p[0], y: p[1], z: lumZ(t), flux: lumFlux(t), type: t.type, beam: t.beam, g: t }; }));
     return M.compute({ poly: makePoly(), H: st.H, wp: st.wp, refl: REFL[st.refl][1], kz: KZ[st.kz][1] }, L, { fast: true }).avg;
   }
   function pickDone(lamp) {
-    var x = pk.x, g = pk.g, every = pk.every; closePick();
-    (every ? [].concat.apply([], rooms.map(function (r) { return r.groups.filter(function (q) { return q.type === 'spot'; }); })) : [g]).forEach(function (q) { setProd(q, x, lamp); });
+    var x = pk.x, g = pk.g, every = pk.every, n = pk.lamps; closePick();
+    (every ? [].concat.apply([], rooms.map(function (r) { return r.groups.filter(function (q) { return q.type === g.type; }); })) : [g]).forEach(function (q) { setProd(q, x, lamp); if (n) q.lamps = n; });
     renderGroups(); update(); renderTabs();
   }
   function pickClick(t) {
     if (t === pk.el || t.closest('[data-pkx]')) { closePick(); return; }
     var f = t.closest('[data-pf]'); if (f) { var v = f.dataset.pf.split(':'); pk[v[0]] = v[0] === 'col' && pk.col === v[1] ? '' : v[1]; pickFilters(); pickList(); return; }
-    if (t.closest('[data-pkback]')) { pk.x = null; pickHead(); pickFilters(); pickList(); return; }
+    if (t.closest('[data-pkback]')) { pk.x = null; pk.lamps = 0; pickHead(); pickFilters(); pickList(); return; }
     var a = t.closest('[data-pid]'), b = t.closest('[data-plid]');
-    if (a) { pk.x = pk.D.fix.filter(function (x) { return x.id === a.dataset.pid; })[0]; if (!pk.x.sock) { pickDone(null); return; } pickHead(); pickFilters(); pickList(); }
+    if (a) { pk.x = pk.D.fix.filter(function (x) { return x.id === a.dataset.pid; })[0]; if (!pk.x.sock || !pk.D.lamps.some(function (l) { return l.sock === pk.x.sock; })) { pickDone(null); return; } pickHead(); pickFilters(); pickList(); }
     else if (b) pickDone(pk.D.lamps.filter(function (x) { return x.id === b.dataset.plid; })[0]);
   }
   // Список покупок по всей квартире: корпуса и лампы, одинаковые складываются
   function buyList() {
     var by = {}, out = [];
-    var add = function (x, n) { if (!n) return; if (!by[x.id]) out.push(by[x.id] = { x: x, n: 0 }); by[x.id].n += n; };
+    var add = function (x, n) { if (!n || x.gone) return; if (!by[x.id]) out.push(by[x.id] = { x: x, n: 0 }); by[x.id].n += n; };
     rooms.forEach(function (r) { r.groups.forEach(function (g) { if (!g.prod) return; add(g.prod, g.pos.length); if (g.lamp) add(g.lamp, g.pos.length * g.lamps); }); });
     return out;
   }
@@ -563,6 +608,8 @@
       '<div><b>' + fmt(res.cost) + ' сом</b><span>в год · ' + fmt(res.kwh) + ' кВт·ч</span></div>';
     var vd = verdictOf(res), v = $('mlp-verdict');
     v.className = 'verdict ' + vd.cls; v.textContent = vd.txt;
+    var ck = $('mlp-chk'); ck.hidden = !st.chk; if (st.chk) ck.innerHTML = '<span>' + esc(st.chk) + '</span><button type="button" class="btn small ghost" data-chkok>Всё верно</button>';
+    dock(vd.cls, '<b>' + fmt(res.avg) + ' лк</b> ' + { good: 'норма ' + fmt(st.E), bad: 'мало, нужно ' + fmt(st.E), warn: res.avg > st.E * 1.8 ? 'с запасом' : 'есть замечания' }[vd.base === 'bad' ? 'bad' : vd.cls]);
     $('mlp-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waText());
     legend(); draw(); if (!fast) renderBuy();
     if (view3d && !fast) refresh3d();
@@ -627,7 +674,7 @@
   }
   function sideMode() {
     $('mlp-c-apt').hidden = !all; $('mlp-c-room').hidden = $('mlp-c-lum').hidden = $('mlp-c-el').hidden = all;
-    root.querySelector('.views').hidden = all || !!tr; $('mlp-tools2d').hidden = all || !!tr || view3d; $('mlp-hint2d').hidden = all || !!tr || view3d;
+    root.querySelector('.views').hidden = all || !!tr; $('mlp-tools2d').hidden = !!tr || view3d; $('mlp-auto').hidden = $('mlp-iso').parentNode.hidden = all; if (all) $('mlp-bgrow').hidden = true; $('mlp-hint2d').hidden = all || !!tr || view3d;
     if (all) { $('mlp-rec').hidden = true; $('mlp-symrec').hidden = true; }
   }
   function openRoom(r) {
@@ -733,7 +780,7 @@
       var x = roomRes(r), vd = withRoom(r, function () { return verdictOf(x); });
       A += x.area; W += x.W; cost += x.cost; kwh += x.kwh; if (vd.base === 'good') ok++; if (vd.base === 'bad') dark = true;
       if (vd.cls !== 'good') bad.push(roomName(r) + ': ' + (vd.base === 'bad' ? (x.active ? 'темновато, не хватает ~' + fmt((1 - x.avg / r.E) * 100) + ' % света' : 'нет светильников') : vd.base === 'warn' ? (x.avg > r.E * 1.8 ? 'света с большим запасом' : 'есть тёмные зоны') : 'проверьте предупреждения'));
-      return '<tr data-ri="' + i + '"><td><span class="mk ' + vd.cls + '"></span> ' + esc(roomName(r)) + '</td><td>' + fmt(x.area, 1) + '</td><td>' + fmt(x.avg) + ' / ' + fmt(r.E) + '</td><td>' + fmt(x.W) + '</td></tr>';
+      return '<tr data-ri="' + i + '"><td><span class="mk ' + vd.cls + '"></span> ' + esc(roomName(r)) + (r.chk ? ' <span title="' + esc(r.chk) + '" style="color:#a14a00">проверьте план</span>' : '') + '</td><td>' + fmt(x.area, 1) + '</td><td>' + fmt(x.avg) + ' / ' + fmt(r.E) + '</td><td>' + fmt(x.W) + '</td></tr>';
     });
     $('mlp-apt').innerHTML = '<table class="apt"><thead><tr><th>Комната</th><th>м²</th><th>лк / норма</th><th>Вт</th></tr></thead><tbody>' + rows.join('') +
       '</tbody><tfoot><tr><td>Всего</td><td>' + fmt(A, 1) + '</td><td></td><td>' + fmt(W) + '</td></tr></tfoot></table>';
@@ -746,7 +793,9 @@
     v.className = 'verdict ' + (dark ? 'bad' : bad.length ? 'warn' : 'good');
     v.textContent = bad.length ? 'Обратите внимание — ' + bad.join('; ') + '. Нажмите на комнату, чтобы поправить.' : 'Во всех комнатах норма выполнена.';
     $('mlp-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waText());
-    $('mlp-rec').hidden = true; $('mlp-symrec').hidden = true;
+    $('mlp-rec').hidden = true; $('mlp-symrec').hidden = true; $('mlp-chk').hidden = true;
+    if (!$('mlp-fixall').disabled) { $('mlp-fixall').hidden = !rooms.some(function (r) { return needFix(r) && !r.groups.some(function (g) { return g.fixed; }); }); $('mlp-fixmsg').hidden = true; }
+    dock(v.className.split(' ')[1], '<b>' + ok + ' из ' + rooms.length + '</b> комнат в норме');
     renderTabs(); legend(); drawAll(); renderBuy();
     clearTimeout(hT); hT = setTimeout(histRec, 300);
   }
@@ -768,7 +817,8 @@
     all = s.a < 0 && rooms.length > 1; st = rooms[Math.max(0, Math.min(rooms.length - 1, s.a))];
     syncSide(); sideMode(); renderDims(); renderGroups(); update();
   });
-  function histRec() { if (tr) return; hist.rec(); histUI(); }
+  function histRec() { if (tr) return; hist.rec(); histUI(); if (hist.can()[0]) { if (fresh && !$('mlp-start').hidden && dump() !== first) started(); if (dump() !== first) canSave = canSave || ready; } save(); }
+  var first = '', ready = false;
   function histUI() { var c = hist.can(); $('mlp-undo').disabled = !c[0]; $('mlp-redo').disabled = !c[1]; }
   function histGo(back) {
     if (tr) { back ? tr.h.undo() : tr.h.redo(); return; }
@@ -783,6 +833,128 @@
     e.preventDefault(); histGo(z && !e.shiftKey);
   });
 
+  // ---------- Сохранение в браузере и ссылка на расчёт ----------
+  // Состояние — в localStorage после каждого изменения, картинки планов — в IndexedDB. Наружу ничего не отправляется.
+  // Ссылка: комнаты и светильники сжаты прямо в адрес после «#», картинка плана в неё не входит
+  var SK = 'mlplanner', canSave = false, fresh = true, sids = 0;
+  function LS(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return null; } }
+  function idb(fn) {
+    return new Promise(function (ok, no) {
+      var q = indexedDB.open('mlplanner', 1); q.onupgradeneeded = function () { q.result.createObjectStore('img'); }; q.onerror = function () { no(q.error); };
+      q.onsuccess = function () { var d = q.result, t = d.transaction('img', 'readwrite'), out = fn(t.objectStore('img')); t.oncomplete = function () { d.close(); ok(out && out.result); }; t.onerror = t.onabort = function () { d.close(); no(t.error); }; };
+    });
+  }
+  function dump() { return JSON.stringify(rooms, function (k, v) { return k === 'img' ? (v && v._sid) || undefined : k.charAt(0) === '_' ? undefined : v; }); }
+  function save() {
+    if (!canSave || tr) return;
+    var keep = [], put = [];
+    rooms.forEach(function (r) { var c = r.bg && r.bg.img; if (!c) return; if (!c._sid) { c._sid = 'p' + Date.now() + '_' + (++sids); put.push(c); } if (keep.indexOf(c._sid) < 0) keep.push(c._sid); });
+    if (dump() === first) { LS(SK, null); return; }
+    LS(SK, JSON.stringify({ v: 1, a: all ? -1 : rooms.indexOf(st), rooms: dump() }));
+    put.forEach(function (c) { if (c.toBlob) c.toBlob(function (b) { if (b) idb(function (s) { s.put(b, c._sid); }).catch(function () {}); }, 'image/jpeg', 0.85); });
+  }
+  // Чужие данные (ссылка, старое сохранение) — только известные поля и разумные числа
+  function tidy(list) {
+    function n(v, a, b, d) { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; }
+    function s(v, m) { return typeof v === 'string' ? v.slice(0, m) : ''; }
+    function pts(a, m) { return Array.isArray(a) ? a.slice(0, m).filter(function (p) { return Array.isArray(p) && isFinite(+p[0]) && isFinite(+p[1]); }).map(function (p) { return [n(p[0], -70, 70, 0), n(p[1], -70, 70, 0)]; }) : []; }
+    function prod(q, lamp) {
+      if (!q || !/^\d{1,20}$/.test(String(q.id))) return null;
+      var o = { id: String(q.id), n: s(q.n, 200), p: n(q.p, 0, 1e7, 0), s: s(q.s, 60), i: /^https:\/\/[\w.-]+\.tildacdn\.\w+\//.test(q.i) ? s(q.i, 400) : '', u: /^https:\/\/moonlight-kg\.store\//.test(q.u) ? s(q.u, 400) : '', lm: n(q.lm, 0, 1e6, 0) };
+      if (lamp) o.w = n(q.w, 0, 1e4, 0); else { o.nl = q.nl !== false; if (q.man) o.man = 1; if (q.tr) o.tr = 1; if (/^[A-Z0-9.]{2,6}$/.test(q.k)) o.k = q.k; }
+      return o;
+    }
+    if (!Array.isArray(list)) return [];
+    return list.slice(0, 40).map(function (r) {
+      if (!r || typeof r !== 'object') return null;
+      var o = { shape: ['rect', 'L', 'U', 'custom'].indexOf(r.shape) >= 0 ? r.shape : 'rect', a: n(r.a, 0.5, 60, 4), b: n(r.b, 0.5, 60, 3), ca: n(r.ca, 0.1, 60, 2), cb: n(r.cb, 0.1, 60, 1.5), poly: pts(r.poly, 200),
+        H: n(r.H, 1.5, 30, 2.7), wp: n(r.wp, 0, 3, 0.8), room: Math.round(n(r.room, 0, ROOMS.length - 1, 0)), E: n(r.E, 1, 5000, 150), refl: Math.round(n(r.refl, 0, REFL.length - 1, 1)), kz: Math.round(n(r.kz, 0, KZ.length - 1, 1)),
+        hours: n(r.hours, 0, 24, 5), tariff: n(r.tariff, 0, 1000, 1.64), iso: r.iso !== false, groups: [], gid: 0 };
+      if (o.poly.length < 3 || !M.isSimple(o.poly)) { o.poly = null; if (o.shape === 'custom') o.shape = 'rect'; }
+      if (r.chk) o.chk = s(r.chk, 300);
+      if (r.bg && r.bg.img) { var B = r.bg, p0 = pts([B.p0], 1); o.bg = { img: s(B.img, 60), mpp: n(B.mpp, 1e-5, 10, 0.01), ax: n(B.ax, -7, 7, 0), p0: B.p0 && isFinite(+B.p0[0]) && isFinite(+B.p0[1]) ? [+B.p0[0], +B.p0[1]] : p0[0] || [0, 0], sh: pts([B.sh], 1)[0] || [0, 0], show: B.show !== false }; }
+      (Array.isArray(r.groups) ? r.groups : []).slice(0, 26).forEach(function (g) {
+        if (!g || !Object.prototype.hasOwnProperty.call(DEF, g.type)) return;
+        var d = DEF[g.type], q = { id: ++o.gid, type: g.type, pos: pts(g.pos, 200), eff: Math.round(n(g.eff, 0, LAMPS.length - 1, 0)), on: g.on !== false, mode: g.mode === 'lm' ? 'lm' : 'w', watts: n(g.watts, 0, 1e4, d.watts), lm: n(g.lm, 0, 1e6, d.lm),
+          lamps: Math.round(n(g.lamps, 1, 60, 1)), drop: n(g.drop, 0, 20, 0), beam: n(g.beam, 8, 150, 36), mountH: n(g.mountH, 0.3, 20, 1.8) };
+        q.count = q.pos.length; if (g.fixed) q.fixed = true; if (g.note) q.note = s(g.note, 300);
+        var P = prod(g.prod), L = prod(g.lamp, true); if (P) { q.prod = P; if (L) q.lamp = L; if (g.pw) q.pw = n(g.pw, 0, 1e4, 0); }
+        o.groups.push(q);
+      });
+      return o;
+    }).filter(Boolean);
+  }
+  function applyRooms(list, a, imgs) {
+    list.forEach(function (r) { if (!r.bg) return; r.bg.img = imgs && imgs[r.bg.img]; if (!r.bg.img) delete r.bg; });
+    rooms = list; all = a < 0 && rooms.length > 1; st = rooms[Math.max(0, Math.min(rooms.length - 1, a || 0))]; det = {};
+    rooms.forEach(function (r) { if (!r.poly) withRoom(r, function () { st.poly = makePoly(); }); });
+    started(); if (view3d) setView('plan'); syncSide(); traceUI(); sideMode(); renderDims(); renderGroups(); update(); refreshProds();
+  }
+  function loadImgs(list) {
+    var ids = {}, out = {}; list.forEach(function (r) { if (r.bg) ids[r.bg.img] = 1; });
+    return Promise.all(Object.keys(ids).map(function (id) {
+      return idb(function (s) { return s.get(id); }).then(function (b) { return b && createImageBitmap(b); }).then(function (im) {
+        if (!im) return; var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); c._sid = id; out[id] = c;
+      }).catch(function () {});
+    })).then(function () {
+      if (Object.keys(ids).length) idb(function (s) { var q = s.getAllKeys(); q.onsuccess = function () { q.result.forEach(function (k) { if (!ids[k]) s.delete(k); }); }; }).catch(function () {}); // картинки прошлых расчётов
+      return out;
+    });
+  }
+  function readSaved(k) { try { var o = JSON.parse(LS(k) || 'null'), L = o && tidy(JSON.parse(o.rooms)); return L && L.length ? { rooms: L, a: +o.a || 0 } : null; } catch (e) { return null; } }
+  function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function pipe(u8, T, max) {
+    var rd = new Blob([u8]).stream().pipeThrough(T).getReader(), a = [], n = 0;
+    return (function go() { return rd.read().then(function (x) { if (x.done) { var o = new Uint8Array(n), k = 0; a.forEach(function (c) { o.set(c, k); k += c.length; }); return o; } n += x.value.length; if (n > max) { rd.cancel(); throw new Error('big'); } a.push(x.value); return go(); }); })();
+  }
+  function shareUrl() {
+    var j = JSON.stringify(rooms, function (k, v) { return k === 'bg' || k === 'note' || k === 'alt' || k === 'spotAlt' || k.charAt(0) === '_' ? undefined : v; });
+    return pipe(new TextEncoder().encode(j), new CompressionStream('deflate-raw'), 1e7).then(function (u) { return location.href.replace(/#.*$/, '') + '#mlp-' + b64(u); });
+  }
+  function readUrl() {
+    var m = location.hash.match(/^#mlp-([\w-]+)$/); if (!m) return Promise.resolve(null);
+    try {
+      var s = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return pipe(u, new DecompressionStream('deflate-raw'), 3e6).then(function (o) { var L = tidy(JSON.parse(new TextDecoder().decode(o))); return L.length ? L : false; }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+  function say(html, cls) { var m = $('mlp-msg'); m.innerHTML = html + '<button type="button" class="x" data-msgx aria-label="Закрыть">×</button>'; m.hidden = false; }
+  // панель над планом исчезает — страница не должна прыгнуть под пальцем (Safari сам не удерживает)
+  function started() {
+    fresh = false; var s = $('mlp-start'); if (s.hidden) return;
+    var a = root.querySelector('.wrap'), y = a.getBoundingClientRect().top; s.hidden = true;
+    var d = a.getBoundingClientRect().top - y; if (y < 0 && d) window.scrollBy(0, d);
+  }
+  function share() {
+    var b = $('mlp-share'); b.disabled = true;
+    (window.CompressionStream ? shareUrl() : Promise.reject()).then(function (u) {
+      var note = rooms.some(function (r) { return r.bg; }) ? ' Картинка плана в ссылку не входит — только комнаты и светильники.' : '';
+      return navigator.clipboard.writeText(u).then(function () { say('<span>Ссылка скопирована: по ней откроется этот же расчёт.' + note + '</span>'); },
+        function () { say('<span>Скопируйте ссылку — по ней откроется этот же расчёт.' + note + '</span><input type="text" readonly value="' + esc(u) + '">'); });
+    }).catch(function () { say('<span>Этот браузер не умеет делать ссылку. Скачайте расчёт в PDF.</span>'); })
+      .then(function () { b.disabled = false; $('mlp-msg').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  }
+  function blank() { st = newRoom(); st.a = 5; st.b = 4; st.room = 0; st.E = ROOMS[0][1]; st.H = 2.7; st.wp = 0.8; st.refl = 1; st.kz = 1; rooms = [st]; all = false; st.poly = makePoly(); addGroup('pendant'); addGroup('spot'); }
+  function redo() { det = {}; if (view3d) setView('plan'); syncSide(); traceUI(); sideMode(); renderDims(); renderGroups(); update(); }
+  function restart() {
+    if (tr) return; clearTimeout(hT); histRec(); blank(); redo(); fresh = true; $('mlp-start').hidden = false;
+    say('<span>Начат новый расчёт. Прошлый вернёт «Отменить».</span><button type="button" class="btn small ghost" data-undo>Отменить</button>');
+    $('mlp-start').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function demo() {
+    clearTimeout(hT); histRec(); rooms = [];
+    [[0, 5.2, 4], [1, 4, 3.4], [2, 3.6, 3], [5, 2.2, 1.8]].slice(0, 3).forEach(function (d) { st = newRoom0(d[0], d[1], d[2]); rooms.push(st); st.poly = makePoly(); starterLights(); });
+    st = rooms[0]; all = true; started(); redo();
+    say('<span>Это пример. Нажмите на комнату, поменяйте светильники и посмотрите, как меняется свет.</span><button type="button" class="btn small ghost" data-new>Начать свой расчёт</button>');
+  }
+  function newRoom0(t, a, b) { var r = newRoom(); r.room = t; r.a = a; r.b = b; r.E = ROOMS[t][1]; return r; }
+  // Телефон: пока плана не видно, итог комнаты — в полоске внизу; нажатие возвращает к плану
+  var planSeen = true;
+  function dock(cls, html) { var d = $('mlp-dock'); d.innerHTML = '<span class="mk ' + cls + '"></span><span>' + html + '</span><i>К плану ↑</i>'; dockShow(); }
+  function dockShow() { $('mlp-dock').hidden = planSeen || !!tr || !!pk; }
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { planSeen = e[e.length - 1].isIntersecting; dockShow(); }, { threshold: 0.15 }).observe(cv0());
+  function cv0() { return root.querySelector('.plan'); }
+
   // ---------- Рекомендация: сколько светильников нужно в симметричной схеме ----------
   // Если света мало или он неровный — перебираем симметричные варианты для спотов (или предлагаем добавить споты)
   // и ищем наименьшее количество, при котором средняя ≥ нормы и равномерность ≥ 0,4.
@@ -794,9 +966,15 @@
   }
   function recommend() {
     var box = $('mlp-rec'); recApply = null; box.hidden = true;
-    if (!res || drag) return;
-    if (res.active && res.avg >= st.E * 0.9 && res.u0 >= 0.4) return;
-    if (st.groups.some(function (g) { return g.fixed; })) return; // расстановка по проекту — места не предлагаем менять
+    if (!res || drag || all || tr) return;
+    var R = findRec(); if (!R) return;
+    recApply = R.go ? function () { R.go(); renderGroups(); update(); } : null;
+    box.innerHTML = '<span><b>Рекомендация:</b> ' + esc(R.txt) + '</span>' + (R.go ? '<button type="button" class="btn small" id="mlp-rec-go">Применить</button>' : ''); box.hidden = false;
+  }
+  // для комнаты st и её расчёта res: { txt, go } или null, если всё в порядке
+  function findRec() {
+    if (res.active && res.avg >= st.E * 0.9 && res.u0 >= 0.4) return null;
+    if (st.groups.some(function (g) { return g.fixed; })) return null; // расстановка по проекту — места не предлагаем менять
     var poly = makePoly(), room = { poly: poly, H: st.H, wp: st.wp, refl: REFL[st.refl][1], kz: KZ[st.kz][1] };
     // Все споты считаются одной сеткой: перебираем общее количество, добавку отдаём последней включённой группе
     var gs = spotGroups(), tg = gs.filter(function (g) { return g.on !== false; }).pop() || gs[gs.length - 1], isNew = !tg;
@@ -809,7 +987,7 @@
     } else {
       cands = []; for (var n = cur + 1; n <= cur + 12; n++) cands.push({ n: n, pts: M.layout(poly, n, 'ceiling', { fixed: mainFixed(), exact: true }) });
     }
-    var others = lumsAll().filter(function (l) { return !isSpot(l.g); }), found = null, last = null;
+    var others = lumsAll().filter(function (l) { return !isSpot(l.g); }), found = null, last = null, go = null;
     for (var i = 0; i < cands.length && !found; i++) {
       var c = cands[i], cc = counts.slice(); cc[ti] += c.n - cur;
       var plan = spotPlan(cc, c.pts), test = others.slice();
@@ -817,23 +995,45 @@
       var r = M.compute(room, test, { fast: true }); last = { c: c, r: r };
       if (r.avg >= st.E && r.u0 >= 0.4) { r = M.compute(room, test); last = { c: c, r: r }; if (r.avg >= st.E && r.u0 >= 0.4) found = last; } // перепроверка точным расчётом
     }
-    var name = M.TYPES[tg.type].name.toLowerCase(), txt, btn = '';
+    var name = M.TYPES[tg.type].name.toLowerCase(), txt;
     if (found) {
       var N = found.c.n, sym = found.c, d = N - cur;
       txt = (isNew ? 'Добавьте ' + N + ' ' + plural(N, 'спот', 'спота', 'спотов') + ' (' + fmt(lumWatts(tg), 1) + ' Вт)'
         : gs.length > 1 ? 'Поставьте всего ' + N + ' спотов вместо ' + cur + ' (+' + d + ' в группу ' + letterOf(tg) + ')'
         : 'Поставьте ' + N + ' вместо ' + cur + ' в группе ' + letterOf(tg) + ' (' + name + ')') +
         (sym.cfg ? ', ' + cfgText(sym) : '') + ' — будет в среднем ' + fmt(found.r.avg) + ' лк, минимум ' + fmt(found.r.min) + ' лк, равномерность ' + fmt(found.r.u0, 2) + '.';
-      btn = '<button type="button" class="btn small" id="mlp-rec-go">Применить</button>';
-      recApply = function () {
+      go = function () {
         if (isNew) { addGroup('spot'); st.groups[st.groups.length - 1].count = N; }
         else tg.count += d;
-        relayoutSpots(); renderGroups(); update();
+        relayoutSpots();
       };
     } else if (last && last.r.avg < st.E) {
       txt = 'Даже ' + last.c.n + ' ' + plural(last.c.n, 'спот', 'спота', 'спотов') + ' не дотягивают до нормы — выберите модели мощнее (нужно примерно в ' + fmt(st.E / Math.max(1, last.r.avg) * 1.05, 1) + ' раза больше света).';
-    } else return;
-    box.innerHTML = '<span><b>Рекомендация:</b> ' + esc(txt) + '</span>' + btn; box.hidden = false;
+    } else return null;
+    return { txt: txt, go: go };
+  }
+  // Все комнаты разом: добавляем споты там, где темно или пятнами. Расстановку из проекта не трогаем.
+  // Комнаты считаем по одной с паузой, чтобы страница не замирала; отмена возвращает всё одним шагом
+  function needFix(r) { var x = roomRes(r); return !(x.active && x.avg >= r.E * 0.9 && x.u0 >= 0.4); }
+  function fixAll() {
+    var list = rooms.filter(needFix), done = [], left = [], b = $('mlp-fixall'), m = $('mlp-fixmsg'), i = 0;
+    if (!list.length || b.disabled) return;
+    clearTimeout(hT); histRec(); b.disabled = true; m.hidden = false;
+    (function next() {
+      if (i >= list.length) {
+        b.disabled = false; update(); m.hidden = false;
+        m.innerHTML = (done.length ? 'Добавлен свет: ' + esc(done.join(', ')) + '. ' : '') + (left.length ? 'Без изменений: ' + esc(left.join(', ')) + ' — откройте и поправьте вручную (расстановка из проекта или нужны светильники мощнее). ' : '') + (done.length ? '<button type="button" class="btn small ghost" data-undo>Вернуть как было</button>' : '');
+        return;
+      }
+      var r = list[i++]; m.textContent = 'Считаем: ' + roomName(r) + ' (' + i + ' из ' + list.length + ')…';
+      setTimeout(function () {
+        if (rooms.indexOf(r) >= 0) {
+          var x = roomRes(r), nm = roomName(r), ok = withRoom(r, function () { res = x; var R = findRec(); if (!R || !R.go) return false; R.go(); return true; });
+          (ok ? done : left).push(nm);
+        }
+        next();
+      }, 30);
+    })();
   }
 
   // ---------- 3D ----------
@@ -960,8 +1160,8 @@
   var drag = null;
   function toM(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left - view.ox) / view.sc, (e.clientY - r.top - view.oy) / view.sc]; }
   function snap(v) { return Math.round(v * 20) / 20; }
-  function hit(pt) {
-    var R = 14 / view.sc, poly = makePoly(), best = null, bd = R;
+  function hit(pt, px) {
+    var R = (px || 14) / view.sc, poly = makePoly(), best = null, bd = R;
     st.groups.forEach(function (g) { g.pos.forEach(function (p, i) { var d = Math.hypot(p[0] - pt[0], p[1] - pt[1]); if (d < bd) { bd = d; best = { kind: 'lum', g: g, i: i }; } }); });
     if (best) return best;
     poly.forEach(function (p, i) { var d = Math.hypot(p[0] - pt[0], p[1] - pt[1]); if (d < bd) { bd = d; best = { kind: 'vtx', i: i }; } });
@@ -974,15 +1174,16 @@
   var lastTap = { t: 0, i: -1 };
   cv.addEventListener('pointerdown', function (e) {
     if (tr) { trDown(e); return; }
-    if (all) { var ar = allRoomAt(e); if (ar) openRoom(ar); return; }
-    if (!view) return; var pt = toM(e), h = hit(pt); if (!h) return;
+    if (all) return; // комнату открывает click — иначе открывалась бы при прокрутке страницы пальцем
+    if (!view) return; var pt = toM(e), h = hit(pt, e.pointerType === 'mouse' ? 14 : 22); if (!h) return;
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
     // двойное касание угла на телефоне = удалить угол (dblclick на тачскрине ненадёжен)
-    if (h.kind === 'vtx' && e.pointerType !== 'mouse') {
-      var now = Date.now();
-      if (lastTap.i === h.i && now - lastTap.t < 400) { lastTap.t = 0; removeVertex(h.i); return; }
-      lastTap = { t: now, i: h.i };
+    if (h.kind !== 'mid' && e.pointerType !== 'mouse') {
+      var now = Date.now(), key = h.kind + (h.g ? h.g.id : '') + '-' + h.i;
+      if (lastTap.i === key && now - lastTap.t < 400) { lastTap.t = 0; if (h.kind === 'vtx') removeVertex(h.i); else removeLum(h); return; }
+      lastTap = { t: now, i: key };
     }
+    if (h.kind === 'lum') flash(h.g);
     if (h.kind === 'mid') { toCustom(); st.poly.splice(h.i + 1, 0, [snap(pt[0]), snap(pt[1])]); h = { kind: 'vtx', i: h.i + 1 }; }
     else if (h.kind === 'vtx') toCustom();
     drag = h; cv.style.cursor = 'grabbing';
@@ -1003,6 +1204,12 @@
     }
     later();
   });
+  // Пальцем по пустому месту плана страница прокручивается, а светильник или угол — перетаскивается
+  cv.style.touchAction = 'pan-y';
+  cv.addEventListener('touchstart', function (e) { if (tr || (!all && view && e.touches.length === 1 && hit(toM(e.touches[0]), 22))) e.preventDefault(); }, { passive: false });
+  function flash(g) { var el = root.querySelector('.grp[data-g="' + g.id + '"]'); if (!el) return; el.classList.add('flash'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('flash'); }, 900); }
+  // Убрать один светильник: остальные стоят, где стояли
+  function removeLum(h) { h.g.pos.splice(h.i, 1); h.g.count = h.g.pos.length; h.g.fixed = true; h.g.alt = null; st.spotAlt = null; h.g.note = ''; renderGroups(); update(); }
   // после изменения стен бра остаются на стенах
   function snapWallLums() {
     var poly = makePoly();
@@ -1015,8 +1222,8 @@
   cv.addEventListener('dblclick', function (e) {
     if (tr) { trDbl(e); return; }
     if (all) return;
-    var h = hit(toM(e)); if (!h || h.kind !== 'vtx') return;
-    removeVertex(h.i);
+    var h = hit(toM(e)); if (!h) return;
+    if (h.kind === 'vtx') removeVertex(h.i); else if (h.kind === 'lum') removeLum(h);
   });
 
   // ---------- Обводка плана по фото или скану ----------
@@ -1277,11 +1484,11 @@
   }
   function traceUI() {
     var on = !!tr;
-    $('mlp-rtabs').hidden = on;
+    $('mlp-rtabs').hidden = on; cv.style.touchAction = on ? 'none' : 'pan-y'; if (on) { $('mlp-start').hidden = true; $('mlp-msg').hidden = true; $('mlp-chk').hidden = true; dockShow(); } else if (fresh) $('mlp-start').hidden = false;
     $('mlp-tbar').hidden = !on;
     root.querySelector('.views').hidden = on; $('mlp-tools2d').hidden = on; $('mlp-hint2d').hidden = on;
     $('mlp-legend').hidden = on || (view3d && mode3d === 'real');
-    $('mlp-trace').textContent = st.bg ? 'Загрузить другой план' : 'Обвести по своему плану';
+    $('mlp-trace').textContent = st.bg ? 'Загрузить другой план' : 'Загрузить план (PDF, фото)';
     $('mlp-fxlist').hidden = !(on && tr.fx);
     if (!on) return;
     if (tr.fx) { fxUI(); return; }
@@ -1534,11 +1741,12 @@
     poly = poly.map(function (p) { return [Math.round((p[0] - bb.x0) * 100) / 100, Math.round((p[1] - bb.y0) * 100) / 100]; });
     if (!M.isSimple(poly)) { trMsg('Контур пересекает сам себя или слишком маленький — поправьте точки.'); return; }
     if (bb.w > 60 || bb.h > 60) { trMsg('Комната получается больше 60 м — проверьте длину стены.'); return; }
-    var add = tr.add;
+    var add = tr.add, sa = tr.scl && tr.scl.area, pa = M.area(tr.pts) * mpp * mpp, chk = sa && Math.abs(pa / sa - 1) > 0.07 ? 'Площадь по стенам ' + fmt(pa, 1) + ' м², а в проекте ' + fmt(sa, 1) + ' м². Проверьте стены на плане: углы можно перетащить.'
+      : !tr.typed && (tr.autoMpp === 'sheet-area' || tr.autoMpp === 'area') ? 'Масштаб взят по подписанным площадям. Сверьте длину хотя бы одной стены с проектом.' : '';
     if (add) { var nr = newRoom(); rooms.push(nr); st = nr; all = false; }
     st.bg = { img: tr.img, mpp: mpp, ax: ax, p0: p0, sh: [bb.x0, bb.y0], show: true };
     $('mlp-bgshow').checked = true;
-    st.shape = 'custom'; st.poly = poly;
+    st.shape = 'custom'; st.poly = poly; if (chk) st.chk = chk; else delete st.chk;
     // тип комнаты и высота потолка — с чертежа (клиент поправит в карточке, если не так)
     var I = tr.info;
     if (I && I.kind >= 0) { st.room = I.kind; st.E = ROOMS[I.kind][1] || st.E; }
@@ -1788,13 +1996,21 @@
   $('mlp-tlen').addEventListener('keydown', function (e) { if (e.key === 'Enter') finishTrace(); });
 
   // ---------- Ввод ----------
-  document.addEventListener('keydown', function (e) { if (pk && e.key === 'Escape') closePick(); });
+  document.addEventListener('keydown', function (e) {
+    if (!pk) return;
+    if (e.key === 'Escape') { closePick(); return; }
+    if (e.key !== 'Tab') return; // фокус не уходит за окно
+    var L = [].filter.call(pk.el.querySelectorAll('button,input'), function (x) { return x.getClientRects().length; }), a = document.activeElement, i = L.indexOf(a);
+    if (!L.length) return;
+    if (i < 0 || (e.shiftKey ? i === 0 : i === L.length - 1)) { e.preventDefault(); L[e.shiftKey && i >= 0 ? L.length - 1 : 0].focus(); }
+  });
+  root.addEventListener('toggle', function (e) { var d = e.target; if (d.dataset && d.dataset.more) det[d.dataset.more] = d.open; }, true);
   root.addEventListener('click', function (e) {
     if (pk && pk.el.contains(e.target)) { pickClick(e.target); return; }
     var pb = e.target.closest('[data-pick],[data-unpick]');
     if (pb) {
       var pg = st.groups.filter(function (x) { return x.id === +pb.closest('.grp').dataset.g; })[0]; if (!pg) return;
-      if (pb.hasAttribute('data-pick')) openPick(pg); else { dropProd(pg); renderGroups(); update(); }
+      if (pb.hasAttribute('data-pick')) openPick(pg, pb.dataset.pick === 'lamp'); else { dropProd(pg); renderGroups(); update(); }
       return;
     }
     if (e.target.closest('[data-cartadd]')) { addCart(); return; }
@@ -1805,7 +2021,24 @@
     if (mb) { mode3d = mb.dataset.m3; root.querySelectorAll('[data-m3]').forEach(function (x) { x.classList.toggle('on', x === mb); }); $('mlp-legend').hidden = mode3d === 'real'; refresh3d(); return; }
     if (e.target.closest('#mlp-cam')) { refresh3d(true); return; }
     if (e.target.closest('#mlp-rec-go')) { if (recApply) recApply(); return; }
-    if (e.target.closest('#mlp-add')) { addGroup(st.groups.length ? 'spot' : 'pendant'); renderGroups(); update(); return; }
+    var ag = e.target.closest('[data-addg]'); if (ag) { addGroup(ag.dataset.addg); renderGroups(); update(); return; }
+    var sbn = e.target.closest('[data-step]');
+    if (sbn) { var ci = sbn.parentNode.querySelector('input'); ci.value = Math.max(0, Math.min(60, Math.round(num(ci.value)) + +sbn.dataset.step)); ci.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    var go = e.target.closest('[data-go]');
+    if (go) {
+      if (go.dataset.go === 'demo') demo(); else if (go.dataset.go === 'plan') $('mlp-file').click();
+      else { started(); var di = root.querySelector('[data-k="a"]'); di.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); di.focus({ preventScroll: true }); di.select(); }
+      return;
+    }
+    if (e.target.closest('#mlp-new,[data-new]')) { restart(); return; }
+    if (e.target.closest('[data-undo]')) { $('mlp-msg').hidden = true; histGo(true); started(); return; }
+    if (e.target.closest('[data-msgx]')) { $('mlp-msg').hidden = true; return; }
+    if (e.target.closest('[data-mine]')) { var pv = readSaved(SK + '-prev'); if (pv) loadImgs(pv.rooms).then(function (im) { applyRooms(pv.rooms, pv.a, im); LS(SK + '-prev', null); $('mlp-msg').hidden = true; }); return; }
+    if (e.target.closest('#mlp-share')) { share(); return; }
+    if (e.target.closest('#mlp-fixall')) { fixAll(); return; }
+    if (e.target.closest('[data-chkok]')) { delete st.chk; update(); return; }
+    if (e.target.closest('#mlp-dock')) { root.querySelector('.plan').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (all && e.target === cv) { var ar = allRoomAt(e); if (ar) openRoom(ar); return; }
     if (e.target.closest('#mlp-auto')) { st.groups.forEach(function (g) { g.fixed = false; g.note = ''; }); relayoutAll(); return; }
     if (e.target.closest('#mlp-undo')) { histGo(true); return; }
     var sp = e.target.closest('[data-spotset]');
@@ -1987,6 +2220,23 @@
 
   st.poly = makePoly(); addGroup('pendant'); addGroup('spot');
   renderDims(); renderGroups(); legend(); update(); renderTabs();
-  clearTimeout(hT); histRec(); // исходное состояние — первая точка истории
+  clearTimeout(hT); histRec(); first = dump(); // исходное состояние — первая точка истории
+  readUrl().then(function (L) {
+    var mine = readSaved(SK);
+    if (L) {
+      if (mine) LS(SK + '-prev', LS(SK));
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      applyRooms(L, L.length > 1 ? -1 : 0);
+      say('<span>Открыт расчёт по ссылке. Меняйте свободно — у отправителя ничего не изменится.</span>' + (mine ? '<button type="button" class="btn small ghost" data-mine>Вернуться к моему</button>' : ''));
+      return;
+    }
+    if (L === false) say('<span>Ссылка на расчёт повреждена или скопирована не целиком. Попросите прислать её ещё раз.</span>');
+    if (!mine) return;
+    return loadImgs(mine.rooms).then(function (im) {
+      if (dump() !== first || tr) return; // уже начали новый
+      applyRooms(mine.rooms, mine.a, im);
+      if (L !== false) say('<span>Продолжаем ваш прошлый расчёт.</span><button type="button" class="btn small ghost" data-new>Начать заново</button>');
+    });
+  }).catch(function () {}).then(function () { ready = true; clearTimeout(hT); histRec(); });
   window.MLPlanner = { get state() { return st; }, fixTrace: function (lim) { fixTrace(planImg(), lim); }, rooms: function () { return rooms; }, openRoom: function (i) { openRoom(rooms[i]); }, openAll: openAll, update: update, result: function () { return res; }, trace: function () { return tr; }, startTrace: startTrace, autoFind: function (p) { autoFind(p); } }; // для отладки
 })();

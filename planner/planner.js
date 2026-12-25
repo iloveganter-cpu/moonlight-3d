@@ -124,6 +124,7 @@
     '.mlp .sizes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.mlp .sizes button{height:32px;padding:0 10px;border:1px solid var(--fline);border-radius:16px;background:var(--field);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}' +
     '.mlp .ask{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 18px}.mlp .ask[hidden]{display:none}.mlp .ask-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.mlp .ask-h img,.mlp .ask-h>i{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:6px;flex:none}.mlp .ask-h b{display:block;font-size:16px;line-height:1.3}.mlp .ask-h span{color:var(--mute);font-size:13px}.mlp .ask-h>div{flex:1;min-width:0}' +
     '.mlp .ask-f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}.mlp .ask-r{margin-top:12px;border-radius:8px;padding:12px 14px;font-size:15px}.mlp .ask-r.good{background:var(--okb);color:var(--okt)}.mlp .ask-r.warn{background:var(--wab);color:var(--wat)}@media (max-width:560px){.mlp .ask-f{grid-template-columns:1fr 1fr 1fr}.mlp .ask-f>div:first-child{grid-column:1/-1}}' +
+    '.mlp .adv{margin-top:12px}.mlp .adv[hidden]{display:none}.mlp .adv>b{font-size:14px}.mlp .adv-i{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:9px 12px;border-radius:8px;background:var(--inb);font-size:14px}.mlp .adv-i.warn{background:var(--wab);color:var(--wat)}.mlp .adv-i span{flex:1;min-width:200px}' +
     '.mlp #mlp-cv:focus-visible{outline:2px solid var(--acc);outline-offset:2px}' +
     '.mlp .tlen{display:inline-flex;align-items:center;gap:6px}.mlp .tools .tlen input{width:110px;height:32px}' +
     '@media (max-width:900px){.mlp .wrap{grid-template-columns:minmax(0,1fr)}.mlp .main{order:-1}.mlp .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
@@ -160,6 +161,8 @@
       '</div>' +
       '<div class="card" id="mlp-c-lum"><h3>2. Светильники</h3><div id="mlp-groups"></div>' +
         '<div class="addrow"><span>Добавить:</span>' + [['pendant', 'Люстру'], ['ceiling', 'Плафон'], ['spot', 'Споты'], ['wall', 'Бра']].map(function (a) { return '<button type="button" data-addg="' + a[0] + '">+ ' + a[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="card" id="mlp-c-furn"><h3>3. Мебель <span class="hint" style="margin:0;font-weight:400">по желанию</span></h3><div class="addrow">' + Object.keys(M.FURN).map(function (k) { return '<button type="button" data-addf="' + k + '">+ ' + M.FURN[k][0] + '</button>'; }).join('') + '</div>' +
+        '<div class="hint">Проверим, не слепит ли свет в кровати, на той ли высоте люстра и хватает ли света на столе. Тени от мебели не считаем.</div></div>' +
       '<details class="card more" id="mlp-c-el"><summary>Электричество: часы и тариф</summary><div class="row"><div><label>Часов в день</label><input data-k="hours" type="number" step="0.5" min="0" max="24"></div>' +
         '<div><label>Тариф, сом/кВт·ч</label><input data-k="tariff" type="number" step="0.01" min="0"></div></div></details>' +
     '</div><div class="main">' +
@@ -187,10 +190,10 @@
           '<label id="mlp-bgrow" hidden><input type="checkbox" id="mlp-bgshow" checked> План-подложка</label><button type="button" class="btn small ghost" id="mlp-new">Начать заново</button></div>' +
         '<div class="tools" id="mlp-tools3d" hidden><div class="seg two"><button type="button" data-m3="real" class="on">Как будет выглядеть</button><button type="button" data-m3="map">Карта люксов</button></div>' +
           '<button type="button" class="btn small ghost" id="mlp-cam">Сбросить вид</button></div>' +
-        '<div class="hint" id="mlp-hint2d">Светильники и углы комнаты можно перетаскивать: видны расстояния до стен, светильник сам встаёт в линию с соседними. Нажмите на него, чтобы задать место точно. Двойной щелчок убирает. Чтобы добавить угол — потяните за «+» на стене; убрать — двойной щелчок или двойное касание угла.</div>' +
+        '<div class="hint" id="mlp-hint2d">Светильники и углы комнаты можно перетаскивать: видны расстояния до стен, светильник сам встаёт в линию с соседними. Нажмите на него, чтобы задать место точно. Двойной щелчок убирает. Мебель тоже двигается, пальцем — сначала нажмите на неё. Чтобы добавить угол — потяните за «+» на стене; убрать — двойной щелчок или двойное касание угла.</div>' +
         '<div class="hint" id="mlp-hint3d" hidden>Вращайте мышью или пальцем, колесо или два пальца — приближение. Ближние стены и потолок скрываются, чтобы было видно комнату. Яркость поверхностей — из расчёта; двигать светильники — на вкладке «План».</div>' +
       '</div>' +
-      '<div class="verdict" id="mlp-verdict"></div><div class="hint note chk" id="mlp-chk" hidden></div><div class="sum" id="mlp-sum"></div><div class="rec" id="mlp-rec" hidden></div><div class="card buy" id="mlp-buy" hidden></div>' +
+      '<div class="verdict" id="mlp-verdict"></div><div class="adv" id="mlp-adv" hidden></div><div class="hint note chk" id="mlp-chk" hidden></div><div class="sum" id="mlp-sum"></div><div class="rec" id="mlp-rec" hidden></div><div class="card buy" id="mlp-buy" hidden></div>' +
       '<div class="acts"><button type="button" class="btn" id="mlp-pdf">Скачать расчёт в PDF</button><button type="button" class="btn ghost" id="mlp-epdf">Лист для электрика</button><button type="button" class="btn ghost" id="mlp-share">Ссылка на расчёт</button><a class="btn wa" id="mlp-wa" target="_blank" rel="noopener">Обсудить с консультантом в WhatsApp</a></div>' +
       '<p class="note">Ориентировочный расчёт по типовым кривым света с учётом отражения от стен и потолка, статистика без полосы 0,5 м у стен. Не заменяет проект в DIALux — для него обратитесь к нам.</p>' +
     '</div></div><button type="button" class="dock" id="mlp-dock" hidden></button>';
@@ -623,6 +626,7 @@
     dock(vd.cls, '<b>' + fmt(res.avg) + ' лк</b> ' + { good: 'норма ' + fmt(st.E), bad: 'мало, нужно ' + fmt(st.E), warn: res.avg > st.E * 1.8 ? 'с запасом' : 'есть замечания' }[vd.base === 'bad' ? 'bad' : vd.cls]);
     $('mlp-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waText());
     legend(); draw(); if (!fast) { renderBuy(); askUpd(); }
+    if (!fast) renderTips();
     if (view3d && !fast) refresh3d();
     if (!fast) { renderTabs(); clearTimeout(recT); recT = setTimeout(recommend, 350); clearTimeout(hT); hT = setTimeout(histRec, 300); }
   }
@@ -684,14 +688,14 @@
     $('mlp-iso').checked = st.iso; $('mlp-bgshow').checked = !st.bg || st.bg.show !== false;
   }
   function sideMode() {
-    $('mlp-c-apt').hidden = !all; $('mlp-c-room').hidden = $('mlp-c-lum').hidden = $('mlp-c-el').hidden = all;
+    $('mlp-c-apt').hidden = !all; $('mlp-c-room').hidden = $('mlp-c-lum').hidden = $('mlp-c-furn').hidden = $('mlp-c-el').hidden = all; if (all || tr) { fsel = null; $('mlp-adv').hidden = true; }
     root.querySelector('.views').hidden = all || !!tr; $('mlp-tools2d').hidden = !!tr || view3d; $('mlp-auto').hidden = $('mlp-iso').parentNode.hidden = all; if (all) $('mlp-bgrow').hidden = true; $('mlp-hint2d').hidden = all || !!tr || view3d;
     $('mlp-ask').hidden = !ask || all || !!tr; if (all || tr) { sel = null; posBar(); }
     if (all) { $('mlp-rec').hidden = true; $('mlp-symrec').hidden = true; }
   }
   function openRoom(r) {
     if (tr) return;
-    clearTimeout(recT); st = r; all = false; sel = null;
+    clearTimeout(recT); st = r; all = false; sel = null; fsel = null;
     syncSide(); sideMode(); renderDims(); renderGroups(); update();
   }
   function openAll() {
@@ -763,6 +767,8 @@
       ctx.beginPath(); poly.forEach(function (p, i) { var q = S(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath();
       ctx.strokeStyle = allHov === r ? '#1565c0' : '#000'; ctx.lineWidth = (allHov === r ? 4 : 2.5) * dpr; ctx.stroke();
       withRoom(r, function () {
+        ctx.lineWidth = 1.2 * dpr; ctx.strokeStyle = 'rgba(255,255,255,.75)';
+        (st.furn || []).forEach(function (f) { ctx.beginPath(); M.furnCorners(f).forEach(function (p, i) { var q = S(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke(); });
         st.groups.forEach(function (gr) {
           if (gr.on === false) return; var col = colorOf(gr);
           gr.pos.forEach(function (p) { if (!M.inside(p[0], p[1], poly)) return; var q = S(p); ctx.beginPath(); ctx.arc(q[0], q[1], 4 * dpr, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * dpr; ctx.stroke(); });
@@ -835,7 +841,7 @@
   function histGo(back) {
     if (tr) { back ? tr.h.undo() : tr.h.redo(); return; }
     clearTimeout(hT); histRec(); // незаписанное изменение — сначала в историю
-    if (back ? hist.undo() : hist.redo()) { clearTimeout(hT); histUI(); }
+    if (back ? hist.undo() : hist.redo()) { clearTimeout(hT); histUI(); save(); }
   }
   document.addEventListener('keydown', function (e) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
@@ -893,6 +899,9 @@
         var P = prod(g.prod), L = prod(g.lamp, true); if (P) { q.prod = P; if (L) q.lamp = L; if (g.pw) q.pw = n(g.pw, 0, 1e4, 0); }
         o.groups.push(q);
       });
+      var fu = (Array.isArray(r.furn) ? r.furn : []).slice(0, 40).filter(function (f) { return f && Object.prototype.hasOwnProperty.call(M.FURN, f.t); }).map(function (f, i) {
+        var F = M.FURN[f.t]; return { id: i + 1, t: f.t, x: n(f.x, -70, 70, 0), y: n(f.y, -70, 70, 0), w: n(f.w, 0.3, 8, F[1]), d: n(f.d, 0.3, 8, F[2]), r: ((n(f.r, -3600, 3600, 0) % 360) + 360) % 360 }; });
+      if (fu.length) o.furn = fu;
       return o;
     }).filter(Boolean);
   }
@@ -1069,6 +1078,7 @@
     var room = { poly: makePoly(), H: st.H, wp: st.wp, refl: REFL[st.refl][1], kz: KZ[st.kz][1] }, lums = lumsAll();
     var vis = lumsAll(true).filter(function (l) { return M.inside(l.x, l.y, room.poly); });
     window.MLP3D.render({ poly: room.poly, H: st.H, wp: st.wp, refl: room.refl, res: res, surf: M.surfaces(room, lums, res), lums: vis,
+      furn: (st.furn || []).map(function (f) { return { t: f.t, x: f.x, y: f.y, w: f.w, d: f.d, r: f.r, h: Math.min(M.FURN[f.t][3], st.H - 0.02), E: M.furnLux(f, res.grid) }; }),
       norm: st.E, mode: mode3d, colorAt: colorAt, scaleMax: scaleMax(), refit: refit });
   }
   function setView(v) {
@@ -1169,6 +1179,7 @@
     });
     // углы
     if (!clean) poly.forEach(function (p) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.fillRect(X(p[0]) - 5, Y(p[1]) - 5, 10, 10); ctx.strokeRect(X(p[0]) - 5, Y(p[1]) - 5, 10, 10); });
+    drawFurn(ctx, X, Y, sc, poly, !clean);
     // светильники
     st.groups.forEach(function (gr) {
       var col = colorOf(gr), lt = letterOf(gr);
@@ -1181,6 +1192,83 @@
     });
     if (!clean) drawSel(X, Y, poly);
   }
+
+  // ---------- Мебель ----------
+  // st.furn — мебель комнаты (появляется, когда её добавили), fsel — id выбранной. Проверки — M.furnCheck
+  var fsel = null, tapF = null;
+  function furnSel() { return fsel && (st.furn || []).filter(function (f) { return f.id === fsel; })[0] || null; }
+  function touchGrab(h) { return h && (h.kind !== 'furn' || h.f === furnSel()); }
+  function addFurn(t) {
+    if (tr || all) return; if (view3d) setView('plan');
+    var L = st.furn || (st.furn = []); if (L.length >= 40) return;
+    var f = M.furnPlace(t, makePoly(), L, mainFixed()); f.id = L.reduce(function (m, o) { return Math.max(m, o.id); }, 0) + 1;
+    L.push(f); fsel = f.id; sel = null; update();
+    var r = cv.getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80) cv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  // встаёт вплотную к стене, если ближе T; за стену не уходит
+  function furnMove(f, x, y, T) {
+    var poly = makePoly(); if (!M.inside(x, y, poly)) { if (M.inside(x, f.y, poly)) y = f.y; else if (M.inside(f.x, y, poly)) x = f.x; else return; } // курсор за стеной — скользит вдоль неё
+    var bb = M.bbox(M.furnCorners({ x: 0, y: 0, w: f.w, d: f.d, r: f.r })), w = toWalls(poly, [x, y]), hx = bb.w / 2, hy = bb.h / 2;
+    if (w.l < hx + T && w.l <= w.r) x += hx - w.l; else if (w.r < hx + T) x -= hx - w.r;
+    if (w.t < hy + T && w.t <= w.b) y += hy - w.t; else if (w.b < hy + T) y -= hy - w.b;
+    f.x = Math.round(x * 1000) / 1000; f.y = Math.round(y * 1000) / 1000;
+  }
+  function furnNudge(k, d) { var f = furnSel(); furnMove(f, f.x + (k === 'l' ? -d : k === 'r' ? d : 0), f.y + (k === 't' ? -d : k === 'b' ? d : 0), 0); draw(); clearTimeout(nudT); nudT = setTimeout(update, 350); }
+  function furnTurn() { var f = furnSel(); if (!f) return; f.r = (f.r + 90) % 360; furnMove(f, f.x, f.y, 0); update(); }
+  function furnDel() { var f = furnSel(); if (!f) return; st.furn.splice(st.furn.indexOf(f), 1); if (!st.furn.length) delete st.furn; fsel = null; drag = null; update(); }
+  function furnSize(t) { var f = furnSel(), v = num(t.value); if (!f) return; if (v >= 0.3 && v <= 8) { f[t.dataset.fd] = v; furnMove(f, f.x, f.y, 0); } if (document.activeElement === t) t.blur(); update(); }
+  function furnBar() {
+    var f = !all && !tr && !view3d && furnSel(), b = $('mlp-pos'); if (!f) return false; b.hidden = false;
+    if (b.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return true;
+    var a = document.activeElement, foc = a && b.contains(a) ? (a.dataset.nud ? '[data-nud="' + a.dataset.nud + '"]' : a.hasAttribute('data-frot') ? '[data-frot]' : '') : '';
+    var i = function (k, l) { return '<label>' + l + ' <input type="number" min="0.3" max="8" step="0.05" inputmode="decimal" data-fd="' + k + '" value="' + f[k].toFixed(2) + '"> м</label>'; };
+    b.innerHTML = '<b>' + M.FURN[f.t][0] + '</b>' + i('w', 'ширина') + i('d', 'глубина') + (/^(desk|kitchen|island|table)$/.test(f.t) && res ? '<span>здесь ' + fmt(M.furnLux(f, res.grid)) + ' лк</span>' : '') +
+      '<span class="nud">' + [['l', '←', 'Влево'], ['t', '↑', 'Вверх'], ['b', '↓', 'Вниз'], ['r', '→', 'Вправо']].map(function (q) { return '<button type="button" data-nud="' + q[0] + '" aria-label="' + q[2] + ' на 1 см">' + q[1] + '</button>'; }).join('') + '</span>' +
+      '<button type="button" class="btn small ghost" data-frot>Повернуть</button><button type="button" class="btn small ghost" data-fdel>Убрать</button><button type="button" class="x" data-selx aria-label="Закрыть">×</button>';
+    if (foc) { var el = b.querySelector(foc); if (el) el.focus({ preventScroll: true }); }
+    return true;
+  }
+  function drawFurn(c, X, Y, sc, poly, ui) {
+    (st.furn || []).forEach(function (f) {
+      var w = f.w * sc, d = f.d * sc, on = ui && f.id === fsel, bad = !M.furnFits(f, poly), k = Math.min(w, d);
+      c.save(); c.translate(X(f.x), Y(f.y)); c.rotate(f.r * Math.PI / 180);
+      var p = new Path2D(), box = function (x, y, a, b) { p.rect(x, y, a, b); };
+      box(-w / 2, -d / 2, w, d);
+      if (f.t === 'bed') { var n = f.w > 1.2 ? 2 : 1, pw = w * 0.84 / n; for (var i = 0; i < n; i++) box(-w * 0.42 + i * pw + pw * 0.05, -d / 2 + d * 0.05, pw * 0.9, d * 0.17); p.moveTo(-w / 2, -d * 0.2); p.lineTo(w / 2, -d * 0.2); }
+      else if (f.t === 'sofa') { var s = Math.min(w, d) * 0.22; box(-w / 2 + s, -d / 2 + s, w - 2 * s, d - s); }
+      else if (f.t === 'kitchen') { box(-w * 0.4, -d * 0.28, w * 0.2, d * 0.56); [[0.16, -0.16], [0.3, -0.16], [0.16, 0.16], [0.3, 0.16]].forEach(function (q) { p.moveTo(w * q[0] + k * 0.11, d * q[1]); p.arc(w * q[0], d * q[1], k * 0.11, 0, 7); }); }
+      else if (f.t === 'ward') { p.moveTo(-w / 2, -d / 2); p.lineTo(w / 2, d / 2); p.moveTo(w / 2, -d / 2); p.lineTo(-w / 2, d / 2); }
+      else if (f.t === 'desk') { p.moveTo(k * 0.2, d * 0.5); p.arc(0, d * 0.5, k * 0.2, 0, Math.PI, true); }
+      c.fillStyle = bad ? 'rgba(198,40,40,.4)' : 'rgba(255,255,255,.2)'; c.fillRect(-w / 2, -d / 2, w, d);
+      c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = on ? 5 : 3; c.stroke(p); c.strokeStyle = on ? '#00e5ff' : bad ? '#ff8a80' : '#fff'; c.lineWidth = on ? 2 : 1.2; c.stroke(p);
+      c.restore();
+    });
+  }
+  // Замечания к расстановке: высота люстры, свет в глаза, свет на столе
+  function tips() { return M.furnCheck(st.furn || [], lumsAll(), { poly: makePoly(), H: st.H, wp: st.wp }, res.grid, !!res.active && !res.offG.length); }
+  function tipText(t) {
+    var g = t.g ? 'Люстра ' + letterOf(t.g) : '', cm = function (v) { return Math.round(v * 100) + ' см'; }, nm = t.f ? M.FURN[t.f.t][0].toLowerCase() : '', over = { table: 'над столом', desk: 'над рабочим столом', island: 'над островом' }[t.f && t.f.t];
+    switch (t.c) {
+      case 'pend-high': return g + ' висит высоко ' + over + ' — ' + cm(t.v) + ' от столешницы. Обычно делают 60–80 см: стол освещён лучше, свет уютнее.';
+      case 'pend-close': return g + (t.v > 0.02 ? ' висит слишком низко ' + over + ' — ' + cm(t.v) + ' от столешницы. Она закроет сидящих напротив, лучше 60–80 см.' : ' упирается в столешницу. Поднимите её: обычно оставляют 60–80 см.');
+      case 'pend-low': return g + ' висит на высоте ' + m2(t.v) + ' м от пола — её можно задеть головой. ' + (t.drop ? 'В проходе нужно не меньше 2 м.' : 'При таком потолке в проходе лучше плафон.');
+      case 'pend-bed': return g + ' висит низко над кроватью — ' + m2(t.v) + ' м от пола. Можно задеть, когда встаёте.';
+      case 'pend-ward': return g + ' попадает на шкаф. Передвиньте её или шкаф.';
+      case 'glare': return (t.v > 1 ? 'Споты светят' : 'Спот светит') + ' прямо в глаза, когда лежите в кровати. Передвиньте ' + (t.v > 1 ? 'их' : 'его') + ' к ногам или ближе к проходу.';
+      case 'ward-top': return (t.v > 1 ? t.v + ' ' + plural(t.v, 'светильник стоит', 'светильника стоят', 'светильников стоят') : 'Светильник стоит') + ' прямо над шкафом — свет уйдёт на его крышу. Передвиньте перед дверцами. В расчёте шкаф тени не даёт.';
+      case 'ward-wall': return 'Бра оказалось за шкафом. Передвиньте его или шкаф.';
+      case 'out': return 'Не помещается в комнату: ' + nm + '. Передвиньте, поверните или уменьшите.';
+      case 'dim': return t.f.t === 'desk' ? 'На рабочем столе ' + fmt(t.v) + ' лк, для работы нужно около 300. Поставьте настольную лампу или добавьте светильник над столом.' : 'На столешнице (' + nm + ') ' + fmt(t.v) + ' лк, готовить удобнее при 300. Помогут подсветка рабочей зоны или споты ближе к столешнице.';
+    }
+    return '';
+  }
+  function renderTips() {
+    var b = $('mlp-adv'), L = all || tr ? [] : tips(); b.hidden = !L.length && !(st.furn && !all && !tr); if (b.hidden) { b.innerHTML = ''; return; }
+    b.innerHTML = '<b>Проверка расстановки</b>' + (L.length ? L.map(function (t) {
+      return '<div class="adv-i ' + t.k + '"><span>' + esc(tipText(t)) + '</span>' + (t.drop && Math.abs(t.drop - t.g.drop) > 0.02 ? '<button type="button" class="btn small ghost" data-advdrop="' + t.g.id + ':' + t.drop + '">Сделать свес ' + m2(t.drop) + ' м</button>' : '') + '</div>';
+    }).join('') : '<div class="adv-i"><span>Замечаний нет: свет и мебель друг другу не мешают.</span></div>');
+  }
+  function tipsPdf() { var L = tips(); return L.length ? '<div style="margin-bottom:14px"><b>Проверка расстановки</b>' + L.map(function (t) { return '<div style="margin-top:3px">• ' + esc(tipText(t)) + '</div>'; }).join('') + '</div>' : ''; }
 
   // ---------- Точное место светильника ----------
   // sel — выбранный светильник { g: id группы, i }: на плане видны расстояния до стен, стрелки двигают на 1 см (с Shift — на 10)
@@ -1234,6 +1322,7 @@
     ctx.restore();
   }
   function posBar() {
+    if (furnBar()) return;
     var b = $('mlp-pos'), g = selG(), show = !!g && !all && !tr && !view3d; b.hidden = !show; if (!show) return;
     if (b.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // пока вводят — не перерисовываем
     var foc = document.activeElement && b.contains(document.activeElement) ? document.activeElement.dataset.nud : null;
@@ -1245,10 +1334,11 @@
   }
   var nudT = 0;
   function nudge(k, d) {
+    if (furnSel()) { furnNudge(k, d); return; }
     var g = selG(); if (!g) return; var p = g.pos[sel.i];
     if (moveSel(p[0] + (k === 'l' ? -d : k === 'r' ? d : 0), p[1] + (k === 't' ? -d : k === 'b' ? d : 0))) { guide = null; later(); clearTimeout(nudT); nudT = setTimeout(update, 350); posBar(); }
   }
-  function selOff() { sel = null; guide = null; posBar(); draw(); }
+  function selOff() { sel = null; fsel = null; guide = null; posBar(); draw(); }
 
   // ---------- Перетаскивание ----------
   var drag = null;
@@ -1259,9 +1349,11 @@
     st.groups.forEach(function (g) { g.pos.forEach(function (p, i) { var d = Math.hypot(p[0] - pt[0], p[1] - pt[1]); if (d < bd) { bd = d; best = { kind: 'lum', g: g, i: i }; } }); });
     if (best) return best;
     poly.forEach(function (p, i) { var d = Math.hypot(p[0] - pt[0], p[1] - pt[1]); if (d < bd) { bd = d; best = { kind: 'vtx', i: i }; } });
-    if (best) return best;
+    if (best && bd < 10 / view.sc) return best;
     poly.forEach(function (p, i) { var q = poly[(i + 1) % poly.length], d = Math.hypot((p[0] + q[0]) / 2 - pt[0], (p[1] + q[1]) / 2 - pt[1]); if (d < bd) { bd = d; best = { kind: 'mid', i: i }; } });
-    return best;
+    if (best && bd < 10 / view.sc) return best; // мебель у стены важнее угла и «+», если нажали не точно в них
+    var F = (st.furn || []).filter(function (f) { return M.furnIn(f, pt[0], pt[1]); }), cur = furnSel(), f0 = F.indexOf(cur) >= 0 ? cur : F[F.length - 1];
+    return f0 ? { kind: 'furn', f: f0 } : best;
   }
   function toCustom() { if (st.shape !== 'custom') { st.poly = makePoly().map(function (p) { return p.slice(); }); st.shape = 'custom'; renderDims(); } }
   var raf = 0; function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; update(true); }); }
@@ -1269,14 +1361,18 @@
   cv.addEventListener('pointerdown', function (e) {
     if (tr) { trDown(e); return; }
     if (all) return; // комнату открывает click — иначе открывалась бы при прокрутке страницы пальцем
-    if (!view) return; var pt = toM(e), h = hit(pt, e.pointerType === 'mouse' ? 14 : 22); if (!h) { if (sel) selOff(); return; }
+    if (!view) return; var pt = toM(e), h = hit(pt, e.pointerType === 'mouse' ? 14 : 22); if (!h) { if (sel || fsel) selOff(); return; }
+    // пальцем мебель сначала выбирают нажатием: она большая, иначе страница не прокручивалась бы
+    if (h.kind === 'furn' && e.pointerType !== 'mouse' && h.f !== furnSel()) { tapF = { id: h.f.id, at: [e.clientX, e.clientY] }; return; }
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
     // двойное касание угла на телефоне = удалить угол (dblclick на тачскрине ненадёжен)
-    if (h.kind !== 'mid' && e.pointerType !== 'mouse') {
+    if (h.kind !== 'mid' && h.kind !== 'furn' && e.pointerType !== 'mouse') {
       var now = Date.now(), key = h.kind + (h.g ? h.g.id : '') + '-' + h.i;
       if (lastTap.i === key && now - lastTap.t < 400) { lastTap.t = 0; if (h.kind === 'vtx') removeVertex(h.i); else removeLum(h); return; }
       lastTap = { t: now, i: key };
     }
+    fsel = h.kind === 'furn' ? h.f.id : null;
+    if (h.kind === 'furn') { sel = null; h.off = [pt[0] - h.f.x, pt[1] - h.f.y]; h.at = [e.clientX, e.clientY]; cv.focus({ preventScroll: true }); }
     if (h.kind === 'lum') { flash(h.g); sel = { g: h.g.id, i: h.i }; guide = null; cv.focus({ preventScroll: true }); h.from = h.g.pos[h.i].slice(); h.at = [e.clientX, e.clientY]; } else if (sel) sel = null;
     if (h.kind === 'mid') { toCustom(); st.poly.splice(h.i + 1, 0, [snap(pt[0]), snap(pt[1])]); h = { kind: 'vtx', i: h.i + 1 }; }
     else if (h.kind === 'vtx') toCustom();
@@ -1287,6 +1383,10 @@
     if (all) { var hr = allRoomAt(e); cv.style.cursor = hr ? 'pointer' : 'default'; if (hr !== allHov) { allHov = hr; drawAll(); } return; }
     if (!view) return; var pt = toM(e);
     if (!drag) { cv.style.cursor = hit(pt) ? 'grab' : 'default'; return; }
+    if (drag.kind === 'furn') {
+      if (!drag.go && Math.hypot(e.clientX - drag.at[0], e.clientY - drag.at[1]) < 4) return;
+      drag.go = true; furnMove(drag.f, pt[0] - drag.off[0], pt[1] - drag.off[1], 0.12); draw(); return; // свет от мебели не меняется — пересчёт в конце
+    }
     var x = snap(pt[0]), y = snap(pt[1]), poly = makePoly();
     if (drag.kind === 'lum') {
       if (!drag.go && Math.hypot(e.clientX - drag.at[0], e.clientY - drag.at[1]) < 4) return; // просто нажали — не сдвигаем
@@ -1302,7 +1402,7 @@
   });
   // Пальцем по пустому месту плана страница прокручивается, а светильник или угол — перетаскивается
   cv.style.touchAction = 'pan-y';
-  cv.addEventListener('touchstart', function (e) { if (tr || (!all && view && e.touches.length === 1 && hit(toM(e.touches[0]), 22))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('touchstart', function (e) { if (tr || (!all && view && e.touches.length === 1 && touchGrab(hit(toM(e.touches[0]), 22)))) e.preventDefault(); }, { passive: false });
   function flash(g) { var el = root.querySelector('.grp[data-g="' + g.id + '"]'); if (!el) return; el.classList.add('flash'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('flash'); }, 900); }
   // Убрать один светильник: остальные стоят, где стояли
   function removeLum(h) { sel = null; drag = null; h.g.pos.splice(h.i, 1); h.g.count = h.g.pos.length; h.g.fixed = true; h.g.alt = null; st.spotAlt = null; h.g.note = ''; renderGroups(); update(); }
@@ -1314,14 +1414,18 @@
   function removeVertex(i) { toCustom(); if (st.poly.length > 3) { var prev = st.poly.slice(); st.poly.splice(i, 1); if (!M.isSimple(st.poly)) st.poly = prev; snapWallLums(); update(); } }
   function endDrag() { if (drag) { drag = null; guide = null; cv.style.cursor = 'default'; update(); } }
   cv.addEventListener('keydown', function (e) {
-    if (!sel || tr || all) return;
+    if ((!sel && !fsel) || tr || all) return;
     var k = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 't', ArrowDown: 'b' }[e.key];
     if (k) { e.preventDefault(); nudge(k, e.shiftKey ? 0.1 : 0.01); }
     else if (e.key === 'Escape') selOff();
-    else if (e.key === 'Delete') { var g = selG(); if (g) { e.preventDefault(); removeLum({ g: g, i: sel.i }); } }
+    else if (e.key === 'Delete') { var g = selG(); e.preventDefault(); if (g) removeLum({ g: g, i: sel.i }); else furnDel(); }
   });
-  cv.addEventListener('pointerup', function (e) { if (tr) trUp(e); else endDrag(); });
-  cv.addEventListener('pointercancel', function (e) { if (tr) trUp(e); else endDrag(); });
+  cv.addEventListener('pointerup', function (e) {
+    if (tr) { trUp(e); return; }
+    if (tapF && Math.hypot(e.clientX - tapF.at[0], e.clientY - tapF.at[1]) < 10) { fsel = tapF.id; sel = null; draw(); posBar(); }
+    tapF = null; endDrag();
+  });
+  cv.addEventListener('pointercancel', function (e) { tapF = null; if (tr) trUp(e); else endDrag(); });
   cv.addEventListener('dblclick', function (e) {
     if (tr) { trDbl(e); return; }
     if (all) return;
@@ -2181,6 +2285,11 @@
     }
     var nb = e.target.closest('[data-nud]'); if (nb) { nudge(nb.dataset.nud, 0.01); return; }
     if (e.target.closest('[data-seldel]')) { var sg0 = selG(); if (sg0) removeLum({ g: sg0, i: sel.i }); return; }
+    var af = e.target.closest('[data-addf]'); if (af) { addFurn(af.dataset.addf); return; }
+    if (e.target.closest('[data-frot]')) { furnTurn(); return; }
+    if (e.target.closest('[data-fdel]')) { furnDel(); return; }
+    var fx1 = e.target.closest('[data-advdrop]');
+    if (fx1) { var av = fx1.dataset.advdrop.split(':'), ga = st.groups.filter(function (x) { return x.id === +av[0]; })[0]; if (ga) { ga.drop = +av[1]; renderGroups(); update(); } return; }
     if (e.target.closest('[data-selx]')) { selOff(); return; }
     var sz = e.target.closest('[data-size]'); if (sz) { var zz = sz.dataset.size.split(':'); st.a = +zz[0]; st.b = +zz[1]; st.poly = makePoly(); renderDims(); relayoutAll(); return; }
     if (e.target.closest('[data-askx]')) { ask = null; $('mlp-ask').hidden = true; return; }
@@ -2253,6 +2362,7 @@
       var okm = moveSel(pp[0] + (t.dataset.pos === 'l' ? dv : 0), pp[1] + (t.dataset.pos === 't' ? dv : 0));
       if (had) t.blur(); if (okm) update(); else posBar(); return;
     }
+    if (t.dataset.fd) { if (e.type === 'change') furnSize(t); return; }
     if (t.dataset.ak) { askInput(t, e); return; }
     if (t.id === 'mlp-iso') { st.iso = t.checked; draw(); return; }
     if (t.id === 'mlp-bgshow') { if (st.bg) st.bg.show = t.checked; draw(); return; }
@@ -2282,7 +2392,7 @@
       updateGroupInfo(); update();
     }
   }
-  root.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.pos) e.target.blur(); });
+  root.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.pos || e.target.dataset.fd)) e.target.blur(); });
   root.addEventListener('input', onInput); root.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') return; onInput(e); });
   root.querySelectorAll('[data-k]').forEach(function (el) { if (el.tagName === 'INPUT') el.value = st[el.dataset.k]; });
 
@@ -2319,6 +2429,7 @@
     L0 = L; L = L.filter(function (l) { return !isWallG(l.g); }); var xs = uniq(0), ys = uniq(1); L = L0; // бра — только в таблице, на потолке их нет
     x.strokeStyle = '#b8c0c8'; x.lineWidth = 1.5; x.setLineDash([8, 7]); x.beginPath();
     xs.forEach(function (v) { x.moveTo(X(v), Y(bb.y0)); x.lineTo(X(v), Y(bb.y1) + 50); }); ys.forEach(function (v) { x.moveTo(X(bb.x0) - 50, Y(v)); x.lineTo(X(bb.x1), Y(v)); }); x.stroke(); x.setLineDash([]);
+    x.strokeStyle = '#cfd5da'; x.lineWidth = 2; (st.furn || []).forEach(function (f) { x.beginPath(); M.furnCorners(f).forEach(function (p, i) { i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1])); }); x.closePath(); x.stroke(); }); // мебель — бледно, для ориентира
     x.strokeStyle = '#000'; x.lineWidth = 6; x.beginPath(); poly.forEach(function (p, i) { i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1])); }); x.closePath(); x.stroke();
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000';
     // цепочка: стена — светильник — … — стена; тесные подписи через одну уходят на второй уровень
@@ -2399,7 +2510,7 @@
           '<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:6px"><img src="' + plan + '" style="display:block;width:' + pw + 'px;height:' + ih + 'px">' +
           (sh ? '<img src="' + sh + '" style="display:block;width:340px;height:' + ih + 'px;object-fit:cover;border-radius:6px">' : '') + '</div>' + scale() +
           tiles([[fmt(res.avg) + ' лк', 'средняя (норма ' + fmt(st.E) + ')'], [fmt(res.min) + ' лк', 'минимум'], [fmt(res.u0, 2), 'равномерность'], [fmt(res.W) + ' Вт', 'мощность']]) +
-          '<div style="padding:8px 12px;background:#f4f4f4;border-radius:6px;margin-bottom:14px">' + esc(vd.txt) + '</div>' +
+          '<div style="padding:8px 12px;background:#f4f4f4;border-radius:6px;margin-bottom:14px">' + esc(vd.txt) + '</div>' + tipsPdf() +
           tbl([['Помещение', roomText()], ['Рабочая поверхность', fmt(st.wp, 2) + ' м'], ['Отделка', REFL[st.refl][0]], ['Условия', KZ[st.kz][0]], ['Электричество', fmt(res.kwh) + ' кВт·ч/год ≈ ' + fmt(res.cost) + ' сом (' + fmt(st.hours, 1) + ' ч/день)']].concat(
             st.groups.map(function (g) { return ['Группа ' + letterOf(g) + (g.on === false ? ' (выключена)' : ''), g.pos.length + ' шт. · ' + M.TYPES[g.type].name + ' · ' + fmt(lumFlux(g)) + ' лм / ' + fmt(lumWatts(g), 1) + ' Вт']; }))) + foot);
       });

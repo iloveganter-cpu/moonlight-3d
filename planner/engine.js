@@ -583,7 +583,95 @@
     return tab[tab.length - 1] / 100;
   }
 
+  // ---------- Мебель ----------
+  // f: {id, t, x, y — центр, w — ширина, d — глубина, r — поворот в градусах}. При r = 0 спинка (изголовье, стенка шкафа) смотрит вверх плана.
+  // Свет мебель не заслоняет — она нужна для проверки расстановки: низко ли висит, слепит ли, сколько света на столе.
+  // [название, ширина, глубина, высота, куда ставить: wall — спинкой к стене, mid — в середину]
+  var FURN = {
+    bed: ['Кровать', 1.6, 2, 0.5, 'wall'], sofa: ['Диван', 2.2, 0.95, 0.45, 'wall'], table: ['Обеденный стол', 1.4, 0.8, 0.75, 'mid'], coffee: ['Журнальный стол', 1, 0.6, 0.42, 'mid'],
+    desk: ['Рабочий стол', 1.2, 0.6, 0.75, 'wall'], kitchen: ['Кухня', 2.4, 0.6, 0.9, 'wall'], island: ['Остров', 1.6, 0.9, 0.9, 'mid'], ward: ['Шкаф', 1.8, 0.6, 2.3, 'wall']
+  };
+  function furnLocal(f, x, y) { var a = f.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = x - f.x, dy = y - f.y; return [dx * c + dy * s, dy * c - dx * s]; }
+  function furnIn(f, x, y, m) { var p = furnLocal(f, x, y); m = m || 0; return Math.abs(p[0]) <= f.w / 2 + m && Math.abs(p[1]) <= f.d / 2 + m; }
+  function furnCorners(f, k) {
+    var a = f.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = f.w / 2 - (k || 0), d = f.d / 2 - (k || 0);
+    return [[-w, -d], [w, -d], [w, d], [-w, d]].map(function (p) { return [f.x + p[0] * c - p[1] * s, f.y + p[0] * s + p[1] * c]; });
+  }
+  function furnFits(f, poly) {
+    var c = furnCorners(f, 0.02);
+    return c.every(function (p, i) { var q = c[(i + 1) % 4]; return inside(p[0], p[1], poly) && !blocked(p[0], p[1], q[0], q[1], poly); });
+  }
+  function furnHits(a, b) { // разделяющая ось: пересекаются, если ни одна из сторон не разделяет
+    var A = furnCorners(a, 0.01), B = furnCorners(b, 0.01);
+    return ![a.r, a.r + 90, b.r, b.r + 90].some(function (r) {
+      var c = Math.cos(r * Math.PI / 180), s = Math.sin(r * Math.PI / 180), pr = function (L) { var v = L.map(function (p) { return p[0] * c + p[1] * s; }); return [Math.min.apply(null, v), Math.max.apply(null, v)]; };
+      var p = pr(A), q = pr(B); return p[1] <= q[0] || q[1] <= p[0];
+    });
+  }
+  // Место новой мебели: стол — под люстрой, остальное — спинкой к самой длинной свободной стене
+  function furnPlace(t, poly, others, prefer) {
+    var F = FURN[t], c = centroidInside(poly), first = null;
+    function make(x, y, r) { return { t: t, x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w: F[1], d: F[2], r: r }; }
+    function good(f) { return furnFits(f, poly) && !others.some(function (o) { return furnHits(f, o); }); }
+    var L = [];
+    if (F[4] === 'mid') (prefer || []).concat([c]).forEach(function (p) { var bb = bbox(poly), r = bb.w >= bb.h ? 0 : 90; L.push(make(p[0], p[1], r), make(p[0], p[1], 90 - r)); });
+    poly.map(function (p, i) { var q = poly[(i + 1) % poly.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return { p: p, q: q, l: l }; }).sort(function (a, b) { return b.l - a.l; }).forEach(function (e) {
+      if (e.l < F[1]) return;
+      var ux = (e.q[0] - e.p[0]) / e.l, uy = (e.q[1] - e.p[1]) / e.l, nx = -uy, ny = ux, mx = (e.p[0] + e.q[0]) / 2, my = (e.p[1] + e.q[1]) / 2;
+      if (!inside(mx + nx * 0.02, my + ny * 0.02, poly)) { nx = -nx; ny = -ny; }
+      var r = Math.round(Math.atan2(-nx, ny) * 180 / Math.PI * 10) / 10; if (r < 0) r += 360;
+      [e.l / 2, F[1] / 2, e.l - F[1] / 2].forEach(function (s) { L.push(make(e.p[0] + ux * s + nx * F[2] / 2, e.p[1] + uy * s + ny * F[2] / 2, r)); });
+    });
+    L.some(function (f) { if (good(f)) { first = f; return true; } return false; });
+    return first || make(c[0], c[1], 0);
+  }
+  // Средняя освещённость над мебелью (на рабочей поверхности)
+  function furnLux(f, g) {
+    var s = 0, n = 0, bd = Infinity, near = 0;
+    for (var j = 0; j < g.ny; j++) for (var i = 0; i < g.nx; i++) {
+      var k = j * g.nx + i; if (!g.mask[k]) continue;
+      var x = g.x0 + (i + 0.5) * g.sx, y = g.y0 + (j + 0.5) * g.sy;
+      if (furnIn(f, x, y)) { s += g.E[k]; n++; }
+      var d = Math.hypot(x - f.x, y - f.y); if (d < bd) { bd = d; near = g.E[k]; }
+    }
+    return n ? s / n : near;
+  }
+  // Замечания к расстановке. lums: {x, y, z, type, g}; lux = false — свет не оцениваем (часть групп выключена).
+  // Ответ: {k: 'warn' | 'tip', c: код, f: мебель, g: группа, v: числа, drop: свес, который исправит}
+  function furnCheck(furn, lums, room, grid, lux) {
+    var out = [], byG = [];
+    lums.forEach(function (l) { if (l.type !== 'pendant' || !inside(l.x, l.y, room.poly)) return; var o = byG.filter(function (b) { return b.g === l.g; })[0]; if (!o) byG.push(o = { g: l.g, L: [] }); o.L.push(l); });
+    function under(l) { return furn.filter(function (f) { return furnIn(f, l.x, l.y); }).sort(function (a, b) { return FURN[b.t][3] - FURN[a.t][3]; })[0]; }
+    byG.forEach(function (b) {
+      var z = b.L[0].z, us = b.L.map(under), tb = us.filter(function (f) { return f && /^(table|island|desk)$/.test(f.t); })[0], one = tb && us.every(function (f) { return f && FURN[f.t][3] === FURN[tb.t][3]; });
+      var wd = us.filter(function (f) { return f && f.t === 'ward'; })[0], bed = us.filter(function (f) { return f && f.t === 'bed'; })[0], open = us.some(function (f) { return !f; }) || us.some(function (f) { return f && f.t === 'sofa'; });
+      if (wd && z < FURN.ward[3] + 0.1) out.push({ k: 'warn', c: 'pend-ward', f: wd, g: b.g });
+      if (tb) {
+        var h = FURN[tb.t][3], gap = z - h, need = Math.round((room.H - h - 0.7) * 20) / 20, fix = one && need > 0 ? need : null;
+        if (gap < 0.5) out.push({ k: 'warn', c: 'pend-close', f: tb, g: b.g, v: gap, drop: fix });
+        else if (gap > 1.05) out.push({ k: 'tip', c: 'pend-high', f: tb, g: b.g, v: gap, drop: fix });
+      }
+      if (bed && z < 1.7) out.push({ k: 'warn', c: 'pend-bed', f: bed, g: b.g, v: z });
+      if (open && z < 2) out.push({ k: 'warn', c: 'pend-low', g: b.g, v: z, drop: room.H - 2.1 >= 0.1 ? Math.floor((room.H - 2.1) * 20 + 1e-6) / 20 : null });
+    });
+    furn.forEach(function (f) {
+      if (!furnFits(f, room.poly)) { out.push({ k: 'warn', c: 'out', f: f }); return; }
+      if (f.t === 'bed') {
+        // подушки — 60 см у изголовья; светильник вплотную к изголовью светит на стену, а не в глаза
+        var n = lums.filter(function (l) { if (l.type !== 'spot') return false; var p = furnLocal(f, l.x, l.y); return Math.abs(p[0]) <= f.w / 2 && p[1] > -f.d / 2 + 0.12 && p[1] < -f.d / 2 + 0.75; }).length;
+        if (n) out.push({ k: 'warn', c: 'glare', f: f, v: n });
+      }
+      if (f.t === 'ward') {
+        var top = lums.filter(function (l) { return (l.type === 'spot' || l.type === 'ceiling') && furnIn(f, l.x, l.y); }).length, br = lums.filter(function (l) { return l.type === 'wall' && l.z < FURN.ward[3] && furnIn(f, l.x, l.y, 0.02); }).length;
+        if (top) out.push({ k: 'warn', c: 'ward-top', f: f, v: top }); if (br) out.push({ k: 'warn', c: 'ward-wall', f: f, v: br });
+      }
+      if (lux && /^(desk|kitchen|island)$/.test(f.t) && Math.abs(room.wp - FURN[f.t][3]) <= 0.2) { var e = furnLux(f, grid); if (e < 270) out.push({ k: 'tip', c: 'dim', f: f, v: e }); }
+    });
+    return out;
+  }
+
   var api = {
+    FURN: FURN, furnIn: furnIn, furnCorners: furnCorners, furnFits: furnFits, furnPlace: furnPlace, furnLux: furnLux, furnCheck: furnCheck,
     rect: rect, lshape: lshape, ushape: ushape, area: area, perimeter: perimeter, bbox: bbox, inside: inside,
     distToEdges: distToEdges, blocked: blocked, isSimple: isSimple, snapToWall: snapToWall, zones: zones, symOptions: symOptions, symLayout: symLayout, surfaces: surfaces, directAt: directAt, TYPES: TYPES, intensity: intensity, compute: compute,
     isolines: isolines, layout: layout, gridDims: gridDims, uOf: uOf, clamp: clamp
